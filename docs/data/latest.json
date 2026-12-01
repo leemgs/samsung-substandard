@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-01 20:13 KST",
-  "status": "정상 (수집 40건, 일치 40건, 신규 2건)",
+  "checked_at": "2026-12-02 07:34 KST",
+  "status": "정상 (수집 40건, 일치 40건, 신규 0건)",
   "matches": [
     {
       "keyword": "세탁건조기",
@@ -27,7 +27,7 @@
       "link": "https://www.familynet.kr/laundry-combo/WD90H25BHB/WD90H25BHB/",
       "image": "https://images.samsung.com/kdp/goods/2026/09/29/7331babd-66f2-416f-b456-f5ad85e41395.png?$Q90_330_330_F_PNG$",
       "first_seen": "2026-12-01",
-      "is_new": true
+      "is_new": false
     },
     {
       "keyword": "세탁건조기",
@@ -36,7 +36,7 @@
       "link": "https://www.familynet.kr/laundry-combo/WD90H25BHW/WD90H25BHW/",
       "image": "https://images.samsung.com/kdp/goods/2026/06/30/cbf23c0f-6326-46aa-b8bf-700b29744e2b.png?$Q90_330_330_F_PNG$",
       "first_seen": "2026-12-01",
-      "is_new": true
+      "is_new": false
     },
     {
       "keyword": "모니터",
