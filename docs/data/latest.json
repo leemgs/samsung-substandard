@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-02 07:34 KST",
-  "status": "정상 (수집 40건, 일치 40건, 신규 0건)",
+  "checked_at": "2026-12-03 12:45 KST",
+  "status": "주의 (수집 24건, 일치 24건, 신규 2건) ⚠️ [모니터] 총 30개 중 12개만 수집",
   "matches": [
     {
       "keyword": "세탁건조기",
@@ -23,6 +23,15 @@
     {
       "keyword": "세탁건조기",
       "category": "세탁건조기",
+      "text": "설치상품 화이트 Bespoke AI 콤보 25/20kg (177.8mm LCD) WD90H25AHW 1,980,700원 구매하기 세탁부터 건조까지 한 번에 ONE 솔루션 세탁 25kg, 건조 20kg 국내 최대 용량 AI 콤보 한 대로 단 69분 만에 끝내는 세탁 라이프",
+      "link": "https://www.familynet.kr/laundry-combo/WD90H25AHW/WD90H25AHW/",
+      "image": "https://images.samsung.com/kdp/goods/2026/11/12/d668a6ee-f427-4ff8-9549-412cc2816e96.png?$Q90_330_330_F_PNG$",
+      "first_seen": "2026-12-03",
+      "is_new": true
+    },
+    {
+      "keyword": "세탁건조기",
+      "category": "세탁건조기",
       "text": "설치상품 블랙캐비어 Bespoke AI 콤보 25/20kg (177.8mm LCD) WD90H25BHB 1,958,700원 구매하기 세탁부터 건조까지 한 번에 ONE 솔루션 세탁 25kg, 건조 20kg 국내 최대 용량 AI 콤보 한 대로 단 89분 만에 끝내는 세탁 라이프",
       "link": "https://www.familynet.kr/laundry-combo/WD90H25BHB/WD90H25BHB/",
       "image": "https://images.samsung.com/kdp/goods/2026/09/29/7331babd-66f2-416f-b456-f5ad85e41395.png?$Q90_330_330_F_PNG$",
@@ -32,10 +41,37 @@
     {
       "keyword": "세탁건조기",
       "category": "세탁건조기",
-      "text": "설치상품 화이트 Bespoke AI 콤보 25/20kg (177.8mm LCD) WD90H25BHW 1,913,600원 구매하기 세탁부터 건조까지 한 번에 ONE 솔루션 세탁 25kg, 건조 20kg 국내 최대 용량 AI 콤보 한 대로 단 89분 만에 끝내는 세탁 라이프",
-      "link": "https://www.familynet.kr/laundry-combo/WD90H25BHW/WD90H25BHW/",
-      "image": "https://images.samsung.com/kdp/goods/2026/06/30/cbf23c0f-6326-46aa-b8bf-700b29744e2b.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-12-01",
+      "text": "설치상품 그레이지 Bespoke AI 콤보 25/20kg (177.8mm LCD) WD90H25BHY 1,958,700원 구매하기 세탁부터 건조까지 한 번에 ONE 솔루션 세탁 25kg, 건조 20kg 국내 최대 용량 AI 콤보 한 대로 단 89분 만에 끝내는 세탁 라이프",
+      "link": "https://www.familynet.kr/laundry-combo/WD90H25BHY/WD90H25BHY/",
+      "image": "https://images.samsung.com/kdp/goods/2026/05/12/574d43b7-eee5-4740-a782-0d0512c01d47.png?$Q90_330_330_F_PNG$",
+      "first_seen": "2026-12-03",
+      "is_new": false
+    },
+    {
+      "keyword": "세탁건조기",
+      "category": "세탁건조기",
+      "text": "설치상품 다크스틸 Bespoke AI 콤보 25/20kg (177.8mm LCD) WD90H25AHS 2,048,900원 구매하기 세탁부터 건조까지 한 번에 ONE 솔루션 세탁 25kg, 건조 20kg 국내 최대 용량 AI 콤보 한 대로 단 69분 만에 끝내는 세탁 라이프",
+      "link": "https://www.familynet.kr/laundry-combo/WD90H25AHS/WD90H25AHS/",
+      "image": "https://images.samsung.com/kdp/goods/2026/04/23/f3cb5bab-695f-4d53-a6b0-1fd7a8247183.png?$Q90_330_330_F_PNG$",
+      "first_seen": "2026-12-03",
+      "is_new": false
+    },
+    {
+      "keyword": "세탁건조기",
+      "category": "세탁건조기",
+      "text": "설치상품 실버스틸 Bespoke AI 콤보 25/20kg (177.8mm LCD) WD90H25AHT 2,048,900원 구매하기 세탁부터 건조까지 한 번에 ONE 솔루션 세탁 25kg, 건조 20kg 국내 최대 용량 AI 콤보 한 대로 단 69분 만에 끝내는 세탁 라이프",
+      "link": "https://www.familynet.kr/laundry-combo/WD90H25AHT/WD90H25AHT/",
+      "image": "https://images.samsung.com/kdp/goods/2026/04/23/90abf1ea-2c2c-4ad5-868c-8f2fd6610ab3.png?$Q90_330_330_F_PNG$",
+      "first_seen": "2026-12-03",
+      "is_new": true
+    },
+    {
+      "keyword": "세탁건조기",
+      "category": "세탁건조기",
+      "text": "설치상품 그레이지 Bespoke AI 콤보 25/20kg (177.8mm LCD) WD90H25AHY 2,048,900원 구매하기 세탁부터 건조까지 한 번에 ONE 솔루션 세탁 25kg, 건조 20kg 국내 최대 용량 AI 콤보 한 대로 단 69분 만에 끝내는 세탁 라이프",
+      "link": "https://www.familynet.kr/laundry-combo/WD90H25AHY/WD90H25AHY/",
+      "image": "https://images.samsung.com/kdp/goods/2026/04/23/bb092288-78c8-493a-821e-bef7aa87d91b.png?$Q90_330_330_F_PNG$",
+      "first_seen": "2026-12-03",
       "is_new": false
     },
     {
@@ -44,15 +80,6 @@
       "text": "QHD 오디세이 OLED G5 180Hz (LS27FG500S) LS27FG500SKXKR 364,000원 구매하기 QD-OLED in QHD & 글레어프리 & OLED세이프가드 최대 180Hz 주사율 · 0.03ms 응답속도(GtG) · G-Sync 호환 자동 소스 스위치+ · DP&HDMI 케이블 동봉",
       "link": "https://www.familynet.kr/monitor/LS27FG500SKXKR/LS27FG500SKXKR/",
       "image": "https://images.samsung.com/kdp/goods/2026/07/28/d862bb7f-431a-467f-ab7c-2d2393d5d458.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-11-17",
-      "is_new": false
-    },
-    {
-      "keyword": "모니터",
-      "category": "모니터",
-      "text": "오디세이 OLED G6 G61SH QHD 240Hz (LS27HG610S) LS27HG610SKXKR 446,000원 구매하기 QD-OLED in QHD · 글레어프리 · OLED세이프가드 240Hz 주사율 · 0.03ms 응답속도(GtG) 팬톤인증 · 피봇 · 높이조절 스탠드",
-      "link": "https://www.familynet.kr/monitor/LS27HG610SKXKR/LS27HG610SKXKR/",
-      "image": "https://images.samsung.com/kdp/goods/2026/07/28/26a157d0-f6be-445b-91e8-8b4ece4770e2.png?$Q90_330_330_F_PNG$",
       "first_seen": "2026-11-17",
       "is_new": false
     },
@@ -153,177 +180,6 @@
       "link": "https://www.familynet.kr/monitor/LS27F610EAKXKR/LS27F610EAKXKR/",
       "image": "https://images.samsung.com/kdp/goods/2025/10/21/2428d603-e57c-45d1-9b79-26a8234c9083.png?$Q90_330_330_F_PNG$",
       "first_seen": "2026-11-19",
-      "is_new": false
-    },
-    {
-      "keyword": "모니터",
-      "category": "모니터",
-      "text": "2025 FHD 스마트모니터 M5 웜화이트 (LS32FM503) LS32FM503EKXKR 228,000원 구매하기 좋아하는 OTT 컨텐츠를 바로 플레이, 스마트 TV앱 게이밍 허브, 삼성Knox보안, 다중 포트 지원 어떤 공간에서든 스타일리시하게, 초슬림 디자인",
-      "link": "https://www.familynet.kr/monitor/LS32FM503EKXKR/LS32FM503EKXKR/",
-      "image": "https://images.samsung.com/kdp/goods/2025/10/21/aabea3f9-d75d-473d-a2ea-f6292433147f.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-11-19",
-      "is_new": false
-    },
-    {
-      "keyword": "모니터",
-      "category": "모니터",
-      "text": "2025 4K 스마트모니터 M7 블랙 (LS43FM702) LS43FM702UKXKR 375,000원 구매하기 좋아하는 OTT 콘텐츠를 바로 플레이, 스마트 TV 앱 클릭 투 써치, AVA 기능 삼성 Knox 보안, 멀티 컨트롤, AirPlay 지원",
-      "link": "https://www.familynet.kr/monitor/LS43FM702UKXKR/LS43FM702UKXKR/",
-      "image": "https://images.samsung.com/kdp/goods/2025/10/21/965d96f4-855d-4479-9117-8a23c6ed9b00.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-11-19",
-      "is_new": false
-    },
-    {
-      "keyword": "모니터",
-      "category": "모니터",
-      "text": "QHD 오디세이 OLED G6 500Hz (LS27FG600S) LS27FG600SKXKR 719,000원 구매하기 세계최초 500Hz QD-OLED 모니터 OLED세이프가드+, OLED 3년 무상보증, 글레어프리 정확한 색 표현으로 사실감 넘치는 플레이",
-      "link": "https://www.familynet.kr/monitor/LS27FG600SKXKR/LS27FG600SKXKR/",
-      "image": "https://images.samsung.com/kdp/goods/2025/09/23/85707c41-412e-475f-ace2-134431dbf204.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-11-17",
-      "is_new": false
-    },
-    {
-      "keyword": "모니터",
-      "category": "모니터",
-      "text": "설치상품 오디세이 OLED G8 (G81SF)(80.3cm) LS32FG810SKXKR 893,000원 구매하기 숨막힐 듯 생생한 디테일 QD - OLED in 4K 방해받지 않는 몰입감 글레어 프리 더욱 향상된 번인 방지 기술 삼성 OLED 세이프가드+",
-      "link": "https://www.familynet.kr/monitor/LS32FG810SKXKR/LS32FG810SKXKR/",
-      "image": "https://images.samsung.com/kdp/goods/2025/09/18/c8f07734-0b75-471c-9597-f5d09f3d8817.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-11-19",
-      "is_new": false
-    },
-    {
-      "keyword": "모니터",
-      "category": "모니터",
-      "text": "2025 4K 스마트모니터 M1 화이트 (LS43FM1E3) LS43FM1E3UKXKR 386,000원 구매하기 좋아하는 OTT 콘텐츠를 바로 플레이, 스마트 TV 앱 클릭 투 써치, AVA 기능 삼성 Knox 보안, 멀티 컨트롤, AirPlay 지원",
-      "link": "https://www.familynet.kr/monitor/LS43FM1E3UKXKR/LS43FM1E3UKXKR/",
-      "image": "https://images.samsung.com/kdp/goods/2025/09/18/394fad19-33bb-4ad3-8be4-69943043d5f9.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-11-17",
-      "is_new": false
-    },
-    {
-      "keyword": "모니터",
-      "category": "모니터",
-      "text": "2025 4K 스마트모니터 M7 화이트 (LS43FM703) LS43FM703UKXKR 375,000원 구매하기 좋아하는 OTT 콘텐츠를 바로 플레이, 스마트 TV 앱 클릭 투 써치, AVA 기능 삼성 Knox 보안, 멀티 컨트롤, AirPlay 지원",
-      "link": "https://www.familynet.kr/monitor/LS43FM703UKXKR/LS43FM703UKXKR/",
-      "image": "https://images.samsung.com/kdp/goods/2025/08/26/9d50c3c9-9630-42df-a2ab-1d36772ebc3e.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-11-17",
-      "is_new": false
-    },
-    {
-      "keyword": "모니터",
-      "category": "모니터",
-      "text": "오디세이 G7(G70D) (68.4cm) LS27DG700EKXKR 365,000원 구매하기",
-      "link": "https://www.familynet.kr/monitor/LS27DG700EKXKR/LS27DG700EKXKR/",
-      "image": "https://images.samsung.com/kdp/goods/2025/07/14/fdea1130-7639-4200-a444-eed296263a00.jpg?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-11-17",
-      "is_new": false
-    },
-    {
-      "keyword": "모니터",
-      "category": "모니터",
-      "text": "오디세이 G7(G70D) (80.1cm) LS32DG700EKXKR 501,000원 구매하기 눈앞에 펼쳐지는 궁극의 비주얼 4K UHD 화면을 가득 채우는 생생한 컬러 빠른 IPS 최적의 재생 빈도수로 매끄러운 플레이 144Hz 주사율",
-      "link": "https://www.familynet.kr/monitor/LS32DG700EKXKR/LS32DG700EKXKR/",
-      "image": "https://images.samsung.com/kdp/goods/2025/07/14/040e6676-3006-4221-a7a2-178d1fbd6bfb.jpg?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-11-17",
-      "is_new": false
-    },
-    {
-      "keyword": "모니터",
-      "category": "모니터",
-      "text": "고해상도 뷰피니티 S6(S60UD) 블랙 (68.4 cm) LS27D604UAKXKR 199,000원 구매하기 2560x1440 해상도의 부드러운 영상 화질 QHD 해상도 간편한 데이터 전송 및 충전 USB-C 타입 빠르고 쉬운 모니터 세팅 손쉬운 스탠드 설치",
-      "link": "https://www.familynet.kr/monitor/LS27D604UAKXKR/LS27D604UAKXKR/",
-      "image": "https://images.samsung.com/kdp/goods/2025/07/10/29d5b6f1-4354-461e-bb89-be09a57ce1bd.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-11-19",
-      "is_new": false
-    },
-    {
-      "keyword": "모니터",
-      "category": "모니터",
-      "text": "뷰피니티 S80UD (80.0cm) LS32D800UBKXKR 287,000원 구매하기 USB-C로 간편한 데이터 전송 및 충전 TÜV 인증 인텔리전트 아이 케어 간편 설치 스탠드 · 높이 조절/틸트/스위블",
-      "link": "https://www.familynet.kr/monitor/LS32D800UBKXKR/LS32D800UBKXKR/",
-      "image": "https://images.samsung.com/kdp/goods/2025/07/10/c1a57b3e-185f-4f5a-b5e0-003c3f595728.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-11-19",
-      "is_new": false
-    },
-    {
-      "keyword": "모니터",
-      "category": "모니터",
-      "text": "오디세이 G7(G70D) (80.1cm) LS32DG702EKXKR 501,000원 구매하기 눈앞에 펼쳐지는 궁극의 비주얼 4K UHD 화면을 가득 채우는 생생한 컬러 빠른 IPS 최적의 재생 빈도수로 매끄러운 플레이 144Hz 주사율",
-      "link": "https://www.familynet.kr/monitor/LS32DG702EKXKR/LS32DG702EKXKR/",
-      "image": "https://images.samsung.com/kdp/goods/2025/07/10/5d635e18-860c-4612-8a89-5098582c5ec1.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-11-19",
-      "is_new": false
-    },
-    {
-      "keyword": "모니터",
-      "category": "모니터",
-      "text": "설치상품 오디세이 OLED G8 (G81SF)(80.3cm) LS32FG812SKXKR 799,000원 구매하기 숨막힐 듯 생생한 디테일 QD - OLED in 4K 방해받지 않는 몰입감 글레어 프리 더욱 향상된 번인 방지 기술 삼성 OLED 세이프가드+",
-      "link": "https://www.familynet.kr/monitor/LS32FG812SKXKR/LS32FG812SKXKR/",
-      "image": "https://images.samsung.com/kdp/goods/2025/07/10/edd3d047-3360-4d70-b105-fd68d71650ef.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-11-19",
-      "is_new": false
-    },
-    {
-      "keyword": "모니터",
-      "category": "모니터",
-      "text": "설치상품 뷰피니티 S80UD (92.7cm) LS37D800UAKXKR 378,000원 구매하기 USB-C로 간편한 데이터 전송 및 충전 TÜV 인증 인텔리전트 아이 케어 간편 설치 스탠드 · 높이 조절/틸트/스위블",
-      "link": "https://www.familynet.kr/monitor/LS37D800UAKXKR/LS37D800UAKXKR/",
-      "image": "https://images.samsung.com/kdp/goods/2025/07/10/0724bb57-bd0b-46f4-afb3-80a02ef01154.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-11-17",
-      "is_new": false
-    },
-    {
-      "keyword": "모니터",
-      "category": "모니터",
-      "text": "오디세이 G5(G55C) (80.0 cm) LS32CG550EKXKR 209,200원 구매하기 QHD 디스플레이 감각을 압도하는 1000 R 곡률의 커브스크린 세련된 스타일과 현대적인 165 Hz 주사율",
-      "link": "https://www.familynet.kr/monitor/LS32CG550EKXKR/LS32CG550EKXKR/",
-      "image": "https://images.samsung.com/kdp/goods/2025/02/06/a6c806f8-2f50-4197-bce5-78fbde589189.jpg?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-11-19",
-      "is_new": false
-    },
-    {
-      "keyword": "모니터",
-      "category": "모니터",
-      "text": "고해상도 뷰피니티 S6(S60UD) 블랙 (80.1 cm) LS32D604UAKXKR 231,000원 구매하기 2560x1440 해상도의 부드러운 영상 화질 QHD 해상도 간편한 데이터 전송 및 충전 USB-C 타입 빠르고 쉬운 모니터 세팅 손쉬운 스탠드 설치",
-      "link": "https://www.familynet.kr/monitor/LS32D604UAKXKR/LS32D604UAKXKR/",
-      "image": "https://images.samsung.com/kdp/goods/2025/02/04/277e997f-539e-4e5d-8362-37f839b115e4.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-11-17",
-      "is_new": false
-    },
-    {
-      "keyword": "모니터",
-      "category": "모니터",
-      "text": "오디세이 G3(G30D) (80.1cm) LS32DG304EKXKR 175,000원 구매하기 빈틈을 놓치지 않는 실시간 반응 속도 180Hz 주사율, 1ms 응답속도(MPRT) 화려한 액션도 끊김 걱정 없이 플레이 AMD FreeSync 다양한 게임에서 정확히 조준 가상 조준점",
-      "link": "https://www.familynet.kr/monitor/LS32DG304EKXKR/LS32DG304EKXKR/",
-      "image": "https://images.samsung.com/kdp/goods/2025/02/04/9a8fa177-c37a-40a1-af6a-504386be77fa.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-12-01",
-      "is_new": false
-    },
-    {
-      "keyword": "모니터",
-      "category": "모니터",
-      "text": "고해상도 뷰피니티 S6(S65TC) (86.4 cm) LS34C650TAKXKR 415,000원 구매하기 놀라운 몰입감의 1000 R 곡률 울트라 WQHD 사실감 넘치는 최대 10억 개의 색상 HDR 10 주변기기 연결을 모니터 하나로 Thunderbolt™ 4 & 다양한 포트",
-      "link": "https://www.familynet.kr/monitor/LS34C650TAKXKR/LS34C650TAKXKR/",
-      "image": "https://images.samsung.com/kdp/goods/2025/02/04/9f8fb473-7531-4546-bef2-f5952f505560.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-11-17",
-      "is_new": false
-    },
-    {
-      "keyword": "모니터",
-      "category": "모니터",
-      "text": "오디세이 OLED G6(G60SD) (67.8 cm) LS27DG602SKXKR 639,000원 구매하기 생생한 컬러와 선명한 화질 OLED 화질 번인(burn-in) 방지 시스템 삼성 OLED 세이프가드+ 부드럽고 끊김 걱정 없는 게임 경험 360 Hz 주사율",
-      "link": "https://www.familynet.kr/monitor/LS27DG602SKXKR/LS27DG602SKXKR/",
-      "image": "https://images.samsung.com/kdp/goods/2024/09/12/131be28d-03ab-4bcb-8e19-a7532639bb4a.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-11-17",
-      "is_new": false
-    },
-    {
-      "keyword": "모니터",
-      "category": "모니터",
-      "text": "설치상품 2024 스마트모니터 M5 M50D 화이트 (80.1 cm) LS32DM503EKXKR 304,000원 구매하기 좋아하는 OTT 콘텐츠를 바로 플레이 스마트 TV 앱 한곳에서 즐기는 최고 수준의 라인업 게이밍 허브 편리한 연결 다양한 활용 다중 포트 지원",
-      "link": "https://www.familynet.kr/monitor/LS32DM503EKXKR/LS32DM503EKXKR/",
-      "image": "https://images.samsung.com/kdp/goods/2024/07/16/63ca970f-51df-45ef-90a1-37efc762c2d9.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-11-17",
       "is_new": false
     },
     {
