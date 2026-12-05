@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-04 14:11 KST",
-  "status": "정상 (수집 33건, 일치 33건, 신규 0건)",
+  "checked_at": "2026-12-05 22:16 KST",
+  "status": "정상 (수집 32건, 일치 32건, 신규 0건)",
   "matches": [
     {
       "keyword": "세탁건조기",
@@ -224,15 +224,6 @@
       "text": "오디세이 G5(G55C) (80.0 cm) LS32CG550EKXKR 209,200원 구매하기 QHD 디스플레이 감각을 압도하는 1000 R 곡률의 커브스크린 세련된 스타일과 현대적인 165 Hz 주사율",
       "link": "https://www.familynet.kr/monitor/LS32CG550EKXKR/LS32CG550EKXKR/",
       "image": "https://images.samsung.com/kdp/goods/2025/02/06/a6c806f8-2f50-4197-bce5-78fbde589189.jpg?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-12-04",
-      "is_new": false
-    },
-    {
-      "keyword": "모니터",
-      "category": "모니터",
-      "text": "오디세이 G3(G30D) (80.1cm) LS32DG304EKXKR 175,000원 구매하기 빈틈을 놓치지 않는 실시간 반응 속도 180Hz 주사율, 1ms 응답속도(MPRT) 화려한 액션도 끊김 걱정 없이 플레이 AMD FreeSync 다양한 게임에서 정확히 조준 가상 조준점",
-      "link": "https://www.familynet.kr/monitor/LS32DG304EKXKR/LS32DG304EKXKR/",
-      "image": "https://images.samsung.com/kdp/goods/2025/02/04/9a8fa177-c37a-40a1-af6a-504386be77fa.png?$Q90_330_330_F_PNG$",
       "first_seen": "2026-12-04",
       "is_new": false
     },
