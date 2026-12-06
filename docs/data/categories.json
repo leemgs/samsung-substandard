@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06 18:28 KST",
+  "updated_at": null,
   "groups": [
     {
       "name": "TV",
@@ -19,27 +19,27 @@
       "subs": [
         {
           "name": "냉장고",
-          "url": null
+          "url": "https://www.familynet.kr/refrigerator/all-refrigerator/"
         },
         {
           "name": "냉동고",
-          "url": null
+          "url": "https://www.familynet.kr/2depth-rfnag/all-2depth-rfnag/"
         },
         {
           "name": "김치냉장고",
-          "url": null
+          "url": "https://www.familynet.kr/kimchi-refrigerator/all-kimchi-refrigerator/"
         },
         {
           "name": "인덕션",
-          "url": null
+          "url": "https://www.familynet.kr/induction/all-induction/"
         },
         {
           "name": "식기세척기",
-          "url": null
+          "url": "https://www.familynet.kr/dish-washer/all-dish-washer/"
         },
         {
           "name": "큐커/전자레인지",
-          "url": null
+          "url": "https://www.familynet.kr/oven-microwave/all-oven-microwave/"
         }
       ]
     },
@@ -52,23 +52,23 @@
         },
         {
           "name": "세탁기",
-          "url": null
+          "url": "https://www.familynet.kr/washing-machine/all-washing-machine/"
         },
         {
           "name": "건조기",
-          "url": null
+          "url": "https://www.familynet.kr/drying-machine/all-drying-machine/"
         },
         {
           "name": "Bespoke AI 원바디",
-          "url": null
+          "url": "https://www.familynet.kr/samsunggrande/all-samsunggrande/"
         },
         {
           "name": "에어드레서",
-          "url": null
+          "url": "https://www.familynet.kr/purity/all-purity/"
         },
         {
           "name": "슈드레서",
-          "url": null
+          "url": "https://www.familynet.kr/Shoedresser/all-Shoedresser/"
         },
         {
           "name": "에어컨",
@@ -76,23 +76,23 @@
         },
         {
           "name": "청소기",
-          "url": null
+          "url": "https://www.familynet.kr/vacuum-cleaner/all-vacuum-cleaner/"
         },
         {
           "name": "공기청정기/제습기",
-          "url": null
+          "url": "https://www.familynet.kr/air-purifier/all-air-purifier/"
         },
         {
           "name": "소형가전",
-          "url": null
+          "url": "https://www.familynet.kr/electricfan/all-electricfan/"
         },
         {
           "name": "창문형 에어컨 액세서리",
-          "url": null
+          "url": "https://www.familynet.kr/window-type-accessories/all-window-type-accessories/"
         },
         {
           "name": "제습기",
-          "url": null
+          "url": "https://www.familynet.kr/dehumidifier/all-dehumidifier/"
         }
       ]
     },

@@ -1,25 +1,130 @@
 {
   "_comment": "기본 카테고리/하위 카테고리 목록. url 이 없는 항목은 실행 때 사이트 메뉴에서 자동으로 찾습니다(docs/data/categories.json 갱신). 사이트 메뉴가 바뀌면 자동 탐색 결과가 우선 반영됩니다.",
   "groups": [
-    { "name": "TV", "subs": [
-      { "name": "TV", "url": "https://www.familynet.kr/tv/all-tv/" },
-      { "name": "삼성 오디오", "url": "https://www.familynet.kr/av/all-av/" } ] },
-    { "name": "주방가전", "subs": [
-      { "name": "냉장고" }, { "name": "냉동고" }, { "name": "김치냉장고" }, { "name": "인덕션" },
-      { "name": "식기세척기" }, { "name": "큐커/전자레인지" } ] },
-    { "name": "리빙가전", "subs": [
-      { "name": "세탁건조기", "url": "https://www.familynet.kr/laundry-combo/all-laundry-combo/" },
-      { "name": "세탁기" }, { "name": "건조기" }, { "name": "Bespoke AI 원바디" }, { "name": "에어드레서" },
-      { "name": "슈드레서" },
-      { "name": "에어컨", "url": "https://www.familynet.kr/air-conditioner/all-air-conditioner/" },
-      { "name": "청소기" }, { "name": "공기청정기/제습기" }, { "name": "소형가전" },
-      { "name": "창문형 에어컨 액세서리" }, { "name": "제습기" } ] },
-    { "name": "PC/주변기기", "subs": [
-      { "name": "갤럭시 북", "url": "https://www.familynet.kr/laptop/all-laptop/" },
-      { "name": "데스크탑", "url": "https://www.familynet.kr/desktop-all-in-one/all-desktop-all-in-one/" },
-      { "name": "모니터", "url": "https://www.familynet.kr/monitor/all-monitor/" },
-      { "name": "프린터", "url": "https://www.familynet.kr/printer-fax/all-printer-fax/" } ] },
-    { "name": "오디오", "subs": [
-      { "name": "사운드바", "url": "https://www.familynet.kr/audio/all-audio/" } ] }
+    {
+      "name": "TV",
+      "subs": [
+        {
+          "name": "TV",
+          "url": "https://www.familynet.kr/tv/all-tv/"
+        },
+        {
+          "name": "삼성 오디오",
+          "url": "https://www.familynet.kr/av/all-av/"
+        }
+      ]
+    },
+    {
+      "name": "주방가전",
+      "subs": [
+        {
+          "name": "냉장고",
+          "url": "https://www.familynet.kr/refrigerator/all-refrigerator/"
+        },
+        {
+          "name": "냉동고",
+          "url": "https://www.familynet.kr/2depth-rfnag/all-2depth-rfnag/"
+        },
+        {
+          "name": "김치냉장고",
+          "url": "https://www.familynet.kr/kimchi-refrigerator/all-kimchi-refrigerator/"
+        },
+        {
+          "name": "인덕션",
+          "url": "https://www.familynet.kr/induction/all-induction/"
+        },
+        {
+          "name": "식기세척기",
+          "url": "https://www.familynet.kr/dish-washer/all-dish-washer/"
+        },
+        {
+          "name": "큐커/전자레인지",
+          "url": "https://www.familynet.kr/oven-microwave/all-oven-microwave/"
+        }
+      ]
+    },
+    {
+      "name": "리빙가전",
+      "subs": [
+        {
+          "name": "세탁건조기",
+          "url": "https://www.familynet.kr/laundry-combo/all-laundry-combo/"
+        },
+        {
+          "name": "세탁기",
+          "url": "https://www.familynet.kr/washing-machine/all-washing-machine/"
+        },
+        {
+          "name": "건조기",
+          "url": "https://www.familynet.kr/drying-machine/all-drying-machine/"
+        },
+        {
+          "name": "Bespoke AI 원바디",
+          "url": "https://www.familynet.kr/samsunggrande/all-samsunggrande/"
+        },
+        {
+          "name": "에어드레서",
+          "url": "https://www.familynet.kr/purity/all-purity/"
+        },
+        {
+          "name": "슈드레서",
+          "url": "https://www.familynet.kr/Shoedresser/all-Shoedresser/"
+        },
+        {
+          "name": "에어컨",
+          "url": "https://www.familynet.kr/air-conditioner/all-air-conditioner/"
+        },
+        {
+          "name": "청소기",
+          "url": "https://www.familynet.kr/vacuum-cleaner/all-vacuum-cleaner/"
+        },
+        {
+          "name": "공기청정기/제습기",
+          "url": "https://www.familynet.kr/air-purifier/all-air-purifier/"
+        },
+        {
+          "name": "소형가전",
+          "url": "https://www.familynet.kr/electricfan/all-electricfan/"
+        },
+        {
+          "name": "창문형 에어컨 액세서리",
+          "url": "https://www.familynet.kr/window-type-accessories/all-window-type-accessories/"
+        },
+        {
+          "name": "제습기",
+          "url": "https://www.familynet.kr/dehumidifier/all-dehumidifier/"
+        }
+      ]
+    },
+    {
+      "name": "PC/주변기기",
+      "subs": [
+        {
+          "name": "갤럭시 북",
+          "url": "https://www.familynet.kr/laptop/all-laptop/"
+        },
+        {
+          "name": "데스크탑",
+          "url": "https://www.familynet.kr/desktop-all-in-one/all-desktop-all-in-one/"
+        },
+        {
+          "name": "모니터",
+          "url": "https://www.familynet.kr/monitor/all-monitor/"
+        },
+        {
+          "name": "프린터",
+          "url": "https://www.familynet.kr/printer-fax/all-printer-fax/"
+        }
+      ]
+    },
+    {
+      "name": "오디오",
+      "subs": [
+        {
+          "name": "사운드바",
+          "url": "https://www.familynet.kr/audio/all-audio/"
+        }
+      ]
+    }
   ]
 }
