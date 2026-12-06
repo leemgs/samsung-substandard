@@ -5,6 +5,7 @@ export const REPO_URL = "https://github.com/leemgs/samsung-substandard";
 
 export const PAGES = [
   { key: "home", href: "./", label: "홈", icon: "🏠" },
+  { key: "categories", href: "categories.html", label: "카테고리", icon: "🗂️" },
   { key: "keywords", href: "keywords.html", label: "관심 키워드", icon: "🏷️" },
   { key: "results", href: "results.html", label: "확인 결과", icon: "📋" },
   { key: "settings", href: "settings.html", label: "설정", icon: "⚙️" },
@@ -147,11 +148,11 @@ export async function saveKeywordsFile(repo, token, text, message) {
 }
 
 // 저장한 커밋의 파일을 다시 읽어 키워드가 실제로 반영됐는지 확인
-export async function verifySaved(repo, token, commitSha, keywords) {
+export async function verifySaved(repo, token, commitSha, keywords, field = "keywords") {
   try {
     const r = await fetch(`${fileUrl(repo)}?ref=${commitSha}`,
       { headers: ghHeaders(token, "application/vnd.github.raw+json"), cache: "no-store" });
-    return r.ok && JSON.stringify(JSON.parse(await r.text()).keywords) === JSON.stringify(keywords);
+    return r.ok && JSON.stringify(JSON.parse(await r.text())[field]) === JSON.stringify(keywords);
   } catch { return false; }
 }
 
@@ -182,3 +183,11 @@ export async function loadMarket() {
 export const won = (n) => `${Number(n).toLocaleString("ko-KR")}원`;
 export const coupangSearchUrl = (q) => `https://www.coupang.com/np/search?q=${encodeURIComponent(q)}`;
 export const naverSearchUrl = (q) => `https://search.shopping.naver.com/search/all?query=${encodeURIComponent(q)}`;
+
+// ---------- 카테고리 목록 (스크래퍼가 사이트 메뉴를 읽어 갱신: docs/data/categories.json)
+export async function loadCatalog() {
+  try {
+    const r = await fetch("data/categories.json", { cache: "no-store" });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}

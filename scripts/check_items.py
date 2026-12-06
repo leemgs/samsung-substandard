@@ -29,6 +29,8 @@ SITE_CFG = ROOT / "config" / "site.json"
 MAIL_CFG = ROOT / "config" / "email.json"
 KEYWORDS = ROOT / "docs" / "data" / "keywords.json"
 LATEST = ROOT / "docs" / "data" / "latest.json"
+CAT_SEED = ROOT / "config" / "categories.json"
+CATALOG = ROOT / "docs" / "data" / "categories.json"
 SEEN = ROOT / "state" / "seen.json"
 DEBUG_DIR = ROOT / "debug"
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -305,46 +307,71 @@ def site_total(page):
     return max(nums) if nums else None
 
 
+SCRAPED_OK = set()   # 목록을 정상 조회한 카테고리(빈 목록 포함)
+CAT_FAILURES = []
+
+
+def scrape_entry(page, cfg, entry, base, selector, empty_text, timeout):
+    url, category = entry["url"], entry.get("category")
+    items = []
+    if url != page.url:
+        page.goto(urljoin(base, url), timeout=timeout, wait_until="domcontentloaded")
+    for n in range(cfg.get("max_pages", 1)):
+        state = wait_list_ready(page, selector, empty_text, timeout)
+        more = cfg.get("load_more_selector")
+        clicks = load_all(page, selector, more, cfg.get("max_more", 20)) if more and state == "items" else 0
+        found = page.evaluate(EXTRACT_JS, selector) if state != "empty" else []
+        category = category or category_from_title(page)
+        for f in found:
+            f["category"] = category
+        total = site_total(page)
+        print(f"  [{category or '-'}] {page.url} (p{n + 1}) → {len(found)}개"
+              + (f" (사이트 표시 총 {total}개)" if total is not None else "")
+              + (f", 더보기 {clicks}회" if clicks else "")
+              + (" (빈 목록)" if state == "empty" else ""))
+        if total is not None and len(found) < total and state != "empty":
+            warn = f"[{category or page.url}] 총 {total}개 중 {len(found)}개만 수집"
+            SCRAPE_WARNINGS.append(warn)
+            print(f"  ⚠️ {warn} — load_more_selector/next_page_selector 설정을 확인하세요.")
+        if state == "empty":
+            break
+        if not found:
+            raise RuntimeError(
+                f"수집 0건: {page.url} 에서 item_selector({selector!r}) 와 일치하는 상품도, "
+                f"빈 목록 안내문({empty_text!r})도 찾지 못했습니다. 사이트 구조가 변경되었을 수 있습니다.")
+        items.extend(found)
+        nxt = cfg.get("next_page_selector")
+        if not nxt or page.locator(nxt).count() == 0:
+            break
+        page.locator(nxt).first.click()
+    if category:
+        SCRAPED_OK.add(category)
+    return items
+
+
 def scrape_items(page, cfg):
+    from playwright.sync_api import Error as PlaywrightError
+
     base = os.environ.get("FAMILYNET_URL") or cfg["base_url"]
     timeout = cfg.get("timeout_ms", 30000)
     entries = cfg.get("list_urls") or [page.url or base]
     selector = cfg.get("item_selector") or "tr, li, article"
     empty_text = cfg.get("empty_text") or "판매 가능한 상품이 없습니다"
-    items = []
+    items, failed = [], 0
     for entry in entries:
         entry = {"url": entry} if isinstance(entry, str) else entry
-        url, category = entry["url"], entry.get("category")
-        if url != page.url:
-            page.goto(urljoin(base, url), timeout=timeout, wait_until="domcontentloaded")
-        for n in range(cfg.get("max_pages", 1)):
-            state = wait_list_ready(page, selector, empty_text, timeout)
-            more = cfg.get("load_more_selector")
-            clicks = load_all(page, selector, more, cfg.get("max_more", 20)) if more and state == "items" else 0
-            found = page.evaluate(EXTRACT_JS, selector) if state != "empty" else []
-            category = category or category_from_title(page)
-            for f in found:
-                f["category"] = category
-            total = site_total(page)
-            print(f"  [{category or '-'}] {page.url} (p{n + 1}) → {len(found)}개"
-                  + (f" (사이트 표시 총 {total}개)" if total is not None else "")
-                  + (f", 더보기 {clicks}회" if clicks else "")
-                  + (" (빈 목록)" if state == "empty" else ""))
-            if total is not None and len(found) < total and state != "empty":
-                warn = f"[{category or page.url}] 총 {total}개 중 {len(found)}개만 수집"
-                SCRAPE_WARNINGS.append(warn)
-                print(f"  ⚠️ {warn} — load_more_selector/next_page_selector 설정을 확인하세요.")
-            if state == "empty":
-                break
-            if not found:
-                raise RuntimeError(
-                    f"수집 0건: {page.url} 에서 item_selector({selector!r}) 와 일치하는 상품도, "
-                    f"빈 목록 안내문({empty_text!r})도 찾지 못했습니다. 사이트 구조가 변경되었을 수 있습니다.")
-            items.extend(found)
-            nxt = cfg.get("next_page_selector")
-            if not nxt or page.locator(nxt).count() == 0:
-                break
-            page.locator(nxt).first.click()
+        try:
+            items.extend(scrape_entry(page, cfg, entry, base, selector, empty_text, timeout))
+        except (RuntimeError, PlaywrightError) as e:
+            # 카테고리 하나가 실패해도 나머지는 계속한다(전부 실패하면 아래에서 오류로 처리).
+            failed += 1
+            name = entry.get("category") or entry["url"]
+            msg = f"[{name}] 조회 실패: {str(e).splitlines()[0][:120]}"
+            print(f"  ⚠️ {msg}")
+            CAT_FAILURES.append(msg)
+            SCRAPE_WARNINGS.append(msg)
+    if entries and failed == len(entries):
+        raise RuntimeError("모든 카테고리 조회에 실패했습니다: " + "; ".join(CAT_FAILURES)[:400])
     uniq, seen = [], set()
     for it in items:
         k = (it.get("category"), it.get("link") or it["text"])
@@ -352,6 +379,92 @@ def scrape_items(page, cfg):
             seen.add(k)
             uniq.append(it)
     return uniq
+
+
+# ---------------------------------------------------------------- 카테고리 메뉴 탐색/병합
+DISCOVER_JS = r"""
+() => {
+  const out = new Map();
+  for (const a of document.querySelectorAll('a[href]')) {
+    let u; try { u = new URL(a.getAttribute('href'), location.href); } catch { continue; }
+    if (u.origin !== location.origin) continue;
+    if (!/^\/[^\/]+\/all-[^\/]+\/?$/.test(u.pathname)) continue;
+    const name = (a.textContent || a.getAttribute('title') || a.querySelector('img')?.alt || '').replace(/\s+/g, ' ').trim();
+    if (!name || name.length > 30) continue;
+    const key = u.origin + u.pathname.replace(/\/?$/, '/');
+    if (!out.has(key)) out.set(key, name);
+  }
+  return [...out].map(([url, name]) => ({ url, name }));
+}
+"""
+
+
+def discover_categories(page, cfg):
+    """로그인된 상태에서 홈의 메뉴 링크(/<분류>/all-<분류>/)를 읽어 하위 카테고리 후보를 돌려준다."""
+    base = os.environ.get("FAMILYNET_URL") or cfg["base_url"]
+    page.goto(base, timeout=cfg.get("timeout_ms", 30000), wait_until="domcontentloaded")
+    settle(page)
+    found = page.evaluate(DISCOVER_JS)
+    print(f"카테고리 메뉴 탐색: 링크 {len(found)}개")
+    for f in found:
+        print(f"  - {f['name']} → {f['url']}")
+    return found
+
+
+def _nk(name):
+    return re.sub(r"[\s/]+", "", name or "").lower()
+
+
+def build_catalog(seed, discovered, prev):
+    """기본 목록(seed) + 이전 결과(prev) + 이번 탐색(discovered)을 합쳐 웹앱용 카테고리 목록을 만든다."""
+    disc_by_name = {}
+    for d in discovered:
+        disc_by_name.setdefault(_nk(d["name"]), d)
+    prev_url = {}
+    for g in (prev or {}).get("groups", []):
+        for sub in g.get("subs", []):
+            if sub.get("url"):
+                prev_url[_nk(sub["name"])] = sub["url"]
+    used, groups = set(), []
+    for g in seed.get("groups", []):
+        subs = []
+        for sub in g.get("subs", []):
+            nm = sub["name"]
+            hit = disc_by_name.get(_nk(nm)) or next(
+                (disc_by_name[k] for k in (_nk(x) for x in nm.split("/")) if len(nm.split("/")) > 1 and k in disc_by_name), None)
+            url = (hit or {}).get("url") or sub.get("url") or prev_url.get(_nk(nm))
+            if url:
+                used.add(url)
+            subs.append({"name": nm, "url": url})
+        groups.append({"name": g["name"], "subs": subs})
+    extra = [{"name": d["name"], "url": d["url"]} for d in discovered if d["url"] not in used]
+    if extra:
+        groups.append({"name": "신규 발견", "subs": extra})
+    return {"updated_at": datetime.now(KST).strftime("%Y-%m-%d %H:%M KST"), "groups": groups}
+
+
+def write_catalog(discovered):
+    seed = load_json(CAT_SEED, {"groups": []})
+    cat = build_catalog(seed, discovered, load_json(CATALOG, {}))
+    CATALOG.write_text(json.dumps(cat, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    n = sum(len(g["subs"]) for g in cat["groups"])
+    miss = [s["name"] for g in cat["groups"] for s in g["subs"] if not s["url"]]
+    print(f"카테고리 목록 저장: 하위 {n}개" + (f", URL 미확인 {len(miss)}개 ({', '.join(miss)})" if miss else ""))
+    return cat
+
+
+def watched_targets(cat, watch):
+    """체크한 하위 카테고리 → [{url, category}] (URL 을 모르는 항목은 경고만)."""
+    by = {s["name"]: s.get("url") for g in cat.get("groups", []) for s in g.get("subs", [])}
+    targets = []
+    for name in watch:
+        if by.get(name):
+            targets.append({"url": by[name], "category": name})
+        else:
+            msg = f"[{name}] 사이트에서 URL 을 찾지 못해 건너뜀(메뉴 변경/미탐색)"
+            print(f"  ⚠️ {msg}")
+            SCRAPE_WARNINGS.append(msg)
+    return targets
 
 
 def redact(text, *secrets):
@@ -363,7 +476,10 @@ def redact(text, *secrets):
     return text
 
 
-def run_scrape(cfg, user, pw):
+DISCOVERED = []
+
+
+def run_scrape(cfg, user, pw, discover_only=False):
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as p:
@@ -374,7 +490,14 @@ def run_scrape(cfg, user, pw):
         page = browser.new_context(locale="ko-KR").new_page()
         try:
             login(page, cfg, user, pw)
-            return scrape_items(page, cfg)
+            if discover_only:
+                return discover_categories(page, cfg)
+            items = scrape_items(page, cfg)
+            try:   # 메뉴 탐색은 보조 기능: 실패해도 알림 실행은 계속
+                DISCOVERED.extend(discover_categories(page, cfg))
+            except Exception as e:  # noqa: BLE001
+                print(f"카테고리 메뉴 탐색 실패(무시): {str(e).splitlines()[0][:120]}")
+            return items
         except Exception:
             save_debug(page, user, pw)
             raise
@@ -402,7 +525,7 @@ def build_html(matches, checked_at):
         f"<h2>🛒 등외급몰 신규 물품 {len(matches)}건</h2>"
         f"<p>확인 시각: {checked_at}</p>"
         '<table style="border-collapse:collapse;font-size:14px">'
-        "<tr><th>키워드</th><th>카테고리</th><th>이미지</th><th>물품 정보</th><th>링크</th></tr>"
+        "<tr><th>분류/키워드</th><th>카테고리</th><th>이미지</th><th>물품 정보</th><th>링크</th></tr>"
         + "".join(rows)
         + "</table></div>"
     )
@@ -498,6 +621,8 @@ def main():
     ap.add_argument("--test-email", action="store_true")
     ap.add_argument("--inspect", action="store_true",
                     help="읽기 전용: 목록 페이지의 페이지 번호/더보기 구조와 총 개수 문구를 출력")
+    ap.add_argument("--discover", action="store_true",
+                    help="읽기 전용: 로그인 후 사이트 메뉴에서 하위 카테고리 URL 을 찾아 docs/data/categories.json 갱신")
     ap.add_argument("--baseline", action="store_true",
                     help="현재 일치 물품을 '이미 본 것'으로만 기록하고 메일은 보내지 않음")
     ap.add_argument("--categories", default=os.environ.get("BASELINE_CATEGORIES", ""),
@@ -519,9 +644,14 @@ def main():
         run_inspect(load_json(SITE_CFG, {}), user, pw)
         return 0
 
-    keywords = [k.strip() for k in load_json(KEYWORDS, {}).get("keywords", []) if k.strip()]
-    if not keywords:
-        print("등록된 키워드가 없습니다. docs 웹앱에서 키워드를 추가하세요.")
+    kwdata = load_json(KEYWORDS, {})
+    keywords = [k.strip() for k in kwdata.get("keywords", []) if k.strip()]
+    # 웹앱 '카테고리' 메뉴에서 체크한 하위 카테고리. 키가 없으면(구버전) site.json 의 list_urls 를 그대로 사용.
+    watch = None
+    if "watch_categories" in kwdata:
+        watch = [w.strip() for w in kwdata.get("watch_categories") or [] if isinstance(w, str) and w.strip()]
+    if not keywords and not watch and not args.discover:
+        print("등록된 키워드/카테고리가 없습니다. docs 웹앱에서 추가하세요.")
         return 0
 
     user, pw = (os.environ.get("FAMILYNET_ID") or "").strip(), (os.environ.get("FAMILYNET_PW") or "").strip()
@@ -530,14 +660,34 @@ def main():
         return 1
 
     cfg = load_json(SITE_CFG, {})
+    if args.discover:
+        write_catalog(run_scrape(cfg, user, pw, discover_only=True))
+        return 0
+    legacy_cats = {(e.get("category") if isinstance(e, dict) else None) for e in cfg.get("list_urls") or []} - {None}
+    if watch is not None:
+        catalog = load_json(CATALOG, load_json(CAT_SEED, {"groups": []}))
+        cfg = {**cfg, "list_urls": watched_targets(catalog, watch)}
+        if not cfg["list_urls"]:
+            print("체크한 카테고리 중 조회할 URL 이 있는 항목이 없습니다.")
+            return 0
     items = run_scrape(cfg, user, pw)
-    print(f"수집한 항목 {len(items)}개, 키워드 {len(keywords)}개")
+    if DISCOVERED and not args.dry_run:   # 메뉴가 바뀌었는지 매 실행마다 갱신(웹앱 목록용)
+        write_catalog(DISCOVERED)
+    print(f"수집한 항목 {len(items)}개, 키워드 {len(keywords)}개, 체크한 카테고리 {len(watch) if watch is not None else '-'}개")
 
-    seen = set(load_json(SEEN, {}).get("seen", []))
+    seen_state = load_json(SEEN, {})
+    seen = set(seen_state.get("seen", []))
+    baselined = set(seen_state["baselined_categories"]) if "baselined_categories" in seen_state else set(legacy_cats)
+    watch_set = set(watch or [])
     found, new, found_keys = [], [], set()
     for it in items:
-        for kw in keywords:
-            if not matches_keyword(f'{it.get("category") or ""} {it["text"]}', kw):
+        if it.get("category") in watch_set:
+            # 체크한 카테고리의 물품은 키워드와 무관하게 모두 대상(한 물품당 한 건)
+            kws = [it["category"]]
+        else:
+            kws = [k for k in keywords]
+        for kw in kws:
+            if kw not in watch_set and not matches_keyword(f'{it.get("category") or ""} {it["text"]}', kw):
                 continue
             key = hashlib.sha1(f'{kw}|{norm(it["text"])}|{it.get("link")}'.encode()).hexdigest()
             if key in found_keys:  # 같은 상품이 여러 카테고리에 있어도 한 번만
@@ -549,6 +699,16 @@ def main():
             if key not in seen:
                 new.append(rec)
 
+    # 새로 체크한 카테고리는 처음 한 번 '이미 본 것'으로만 기록(기존 물품이 한꺼번에 메일로 오지 않도록)
+    first_cats = (watch_set & SCRAPED_OK) - baselined
+    silent = [r for r in new if r["category"] in first_cats]
+    if silent and not args.dry_run and not args.baseline and not args.preview_mail:
+        silent_keys = {r["key"] for r in silent}
+        new = [r for r in new if r["key"] not in silent_keys]
+        seen.update(silent_keys)
+        print(f"새로 체크한 카테고리 {sorted(first_cats)}: 기존 물품 {len(silent)}건은 기준선으로만 저장(메일 없음)")
+    if not args.dry_run and not args.preview_mail:
+        baselined |= (first_cats if not args.baseline else (watch_set & SCRAPED_OK))
     status = f"정상 (수집 {len(items)}건, 일치 {len(found)}건, 신규 {len(new)}건)"
     if SCRAPE_WARNINGS:
         status = status.replace("정상", "주의", 1) + " ⚠️ " + "; ".join(SCRAPE_WARNINGS)
@@ -588,7 +748,8 @@ def main():
         r["first_seen"] = prev_seen.get(r["link"]) or today
         r["is_new"] = r["key"] in new_keys
 
-    SEEN.write_text(json.dumps({"seen": sorted(seen)}, ensure_ascii=False, indent=1), encoding="utf-8")
+    SEEN.write_text(json.dumps({"seen": sorted(seen), "baselined_categories": sorted(baselined)},
+                               ensure_ascii=False, indent=1), encoding="utf-8")
     LATEST.write_text(json.dumps(
         {"checked_at": now, "status": status,
          "matches": [{k: v for k, v in r.items() if k != "key"} for r in found]},

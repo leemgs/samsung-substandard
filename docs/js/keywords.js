@@ -7,6 +7,8 @@ let keywords = [];
 let original = "";
 let categories = [];
 let saving = false;
+let _k, _n, _u;
+let extra = {};   // keywords/notify_email/updated_at 외 필드(watch_categories 등)는 그대로 보존
 
 const snapshot = () => JSON.stringify({ k: keywords, n: $("notify").value.trim() });
 const isDirty = () => snapshot() !== original;
@@ -54,7 +56,7 @@ $("notify").oninput = render;
 $("reset").onclick = () => { const o = JSON.parse(original); keywords = o.k.slice(); $("notify").value = o.n; setMsg($("msg"), "변경을 취소했습니다.", ""); render(); };
 
 const payload = () => JSON.stringify(
-  { keywords, notify_email: $("notify").value.trim() || undefined, updated_at: new Date().toISOString() }, null, 2) + "\n";
+  { ...extra, keywords, notify_email: $("notify").value.trim() || undefined, updated_at: new Date().toISOString() }, null, 2) + "\n";
 
 $("download").onclick = () => {
   const a = document.createElement("a");
@@ -94,6 +96,7 @@ window.addEventListener("beforeunload", (e) => { if (isDirty()) { e.preventDefau
   $("save").disabled = !(repo && token);
   const [{ data, source }, latest] = await Promise.all([loadKeywords(), loadLatest()]);
   keywords = (data.keywords || []).slice();
+  ({ keywords: _k, notify_email: _n, updated_at: _u, ...extra } = data);
   $("notify").value = data.notify_email || "";
   categories = [...new Set((latest?.matches || []).map((m) => m.category).filter(Boolean))];
   $("source").textContent = source === "github" ? "GitHub 최신본을 불러왔습니다" : source === "pages" ? "게시된 페이지 기준 (배포 지연 가능)" : "";
