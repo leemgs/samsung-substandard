@@ -399,13 +399,33 @@ DISCOVER_JS = r"""
 """
 
 
+ALL_LINKS_JS = r"""
+() => {
+  const out = new Map();
+  for (const a of document.querySelectorAll('a[href]')) {
+    let u; try { u = new URL(a.getAttribute('href'), location.href); } catch { continue; }
+    if (u.origin !== location.origin) continue;
+    const key = u.pathname + u.search;
+    if (!out.has(key)) out.set(key, (a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40));
+  }
+  return [...out].map(([path, text]) => ({ path, text }));
+}
+"""
+
+
 def discover_categories(page, cfg):
     """로그인된 상태에서 홈의 메뉴 링크(/<분류>/all-<분류>/)를 읽어 하위 카테고리 후보를 돌려준다."""
     base = os.environ.get("FAMILYNET_URL") or cfg["base_url"]
     page.goto(base, timeout=cfg.get("timeout_ms", 30000), wait_until="domcontentloaded")
     settle(page)
     found = page.evaluate(DISCOVER_JS)
-    print(f"카테고리 메뉴 탐색: 링크 {len(found)}개")
+    print(f"카테고리 메뉴 탐색: 링크 {len(found)}개 (페이지: {page.url})")
+    if not found:   # 구조 파악용 진단: 내부 링크 전체를 출력
+        links = page.evaluate(ALL_LINKS_JS)
+        print(f"  [진단] 내부 링크 {len(links)}개")
+        for l in links[:200]:
+            print(f"   · {l['path']}  |  {l['text']}")
+
     for f in found:
         print(f"  - {f['name']} → {f['url']}")
     return found
