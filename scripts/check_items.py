@@ -413,6 +413,28 @@ ALL_LINKS_JS = r"""
 """
 
 
+MENU_DUMP_JS = r"""
+() => {
+  const sel = 'header, nav, [id*=gnb i], [class*=gnb i], [class*=menu i], [class*=categ i], [class*=nav i]';
+  const seen = new Set(), out = [];
+  for (const root of document.querySelectorAll(sel)) {
+    for (const el of root.querySelectorAll('a, button, li, span, div, dt, dd')) {
+      if (el.children.length > 3) continue;
+      const text = (el.textContent || '').replace(/\\s+/g, ' ').trim();
+      if (!text || text.length > 30 || /님|안녕하세요/.test(text)) continue;
+      const attrs = {};
+      for (const a of el.attributes) if (/^(href|onclick|data-.*|id|class|role)$/.test(a.name)) attrs[a.name] = a.value.slice(0, 90);
+      const key = el.tagName + text + JSON.stringify(attrs);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ tag: el.tagName.toLowerCase(), text, attrs, hidden: el.offsetParent === null });
+    }
+  }
+  return out;
+}
+"""
+
+
 def discover_categories(page, cfg):
     """로그인된 상태에서 홈의 메뉴 링크(/<분류>/all-<분류>/)를 읽어 하위 카테고리 후보를 돌려준다."""
     base = os.environ.get("FAMILYNET_URL") or cfg["base_url"]
@@ -423,8 +445,14 @@ def discover_categories(page, cfg):
     if not found:   # 구조 파악용 진단: 내부 링크 전체를 출력
         links = page.evaluate(ALL_LINKS_JS)
         print(f"  [진단] 내부 링크 {len(links)}개")
-        for l in links[:200]:
+        for l in links[:60]:
+            if re.search(r"님|안녕하세요", l["text"]):
+                continue
             print(f"   · {l['path']}  |  {l['text']}")
+        dump = page.evaluate(MENU_DUMP_JS)
+        print(f"  [진단] 메뉴 후보 요소 {len(dump)}개")
+        for d in dump[:250]:
+            print(f"   ▸ <{d['tag']}> {d['text']!r} {json.dumps(d['attrs'], ensure_ascii=False)}{' (숨김)' if d['hidden'] else ''}")
 
     for f in found:
         print(f"  - {f['name']} → {f['url']}")
