@@ -524,27 +524,45 @@ def run_scrape(cfg, user, pw, discover_only=False):
 
 # ---------------------------------------------------------------- 메일
 def build_html(matches, checked_at):
-    rows = []
+    """카테고리별로 묶은 목록. 신규(is_new) 물품은 '🆕 신규' 표시와 강조 배경으로 구분한다."""
+    td = 'style="padding:8px;border:1px solid #ddd;vertical-align:top"'
+    order, groups = [], {}
     for m in matches:
-        link = (f'<a href="{html.escape(m["link"])}">바로가기</a>' if m.get("link") else "-")
-        img = (f'<img src="{html.escape(m["image"])}" width="80">' if m.get("image") else "")
-        rows.append(
-            "<tr>"
-            f'<td style="padding:8px;border:1px solid #ddd">{html.escape(m["keyword"])}</td>'
-            f'<td style="padding:8px;border:1px solid #ddd">{html.escape(m.get("category") or "-")}</td>'
-            f'<td style="padding:8px;border:1px solid #ddd">{img}</td>'
-            f'<td style="padding:8px;border:1px solid #ddd">{html.escape(m["text"])}</td>'
-            f'<td style="padding:8px;border:1px solid #ddd">{link}</td>'
-            "</tr>"
-        )
+        c = m.get("category") or "기타"
+        if c not in groups:
+            groups[c] = []
+            order.append(c)
+        groups[c].append(m)
+    n_new = sum(1 for m in matches if m.get("is_new"))
+    blocks = []
+    for c in order:
+        items = sorted(groups[c], key=lambda m: not m.get("is_new"))   # 신규를 위로(나머지는 기존 순서 유지)
+        rows = []
+        for m in items:
+            link = (f'<a href="{html.escape(m["link"])}">바로가기</a>' if m.get("link") else "-")
+            img = (f'<img src="{html.escape(m["image"])}" width="80">' if m.get("image") else "")
+            new = bool(m.get("is_new"))
+            tag = ('<b style="color:#d93025">🆕 신규</b>' if new else '<span style="color:#667085">판매 중</span>')
+            bg = ' style="background:#fff8e1"' if new else ""
+            rows.append(
+                f"<tr{bg}><td {td}>{tag}</td><td {td}>{img}</td>"
+                f'<td {td}>{html.escape(m["text"])}</td><td {td}>{link}</td></tr>')
+        cn = sum(1 for m in items if m.get("is_new"))
+        blocks.append(
+            f'<h3 style="margin:18px 0 6px">{html.escape(c)} <small style="font-weight:normal;color:#667085">'
+            f'총 {len(items)}건' + (f' · 신규 {cn}건' if cn else '') + '</small></h3>'
+            '<table style="border-collapse:collapse;font-size:14px">'
+            "<tr><th>구분</th><th>이미지</th><th>물품 정보</th><th>링크</th></tr>"
+            + "".join(rows) + "</table>")
+    head = (f"신규 {n_new}건 포함 · 판매 중 {len(matches)}건" if n_new else f"판매 중 {len(matches)}건 (신규 없음)")
     return (
         '<div style="font-family:sans-serif">'
-        f"<h2>🛒 등외급몰 신규 물품 {len(matches)}건</h2>"
-        f"<p>확인 시각: {checked_at}</p>"
-        '<table style="border-collapse:collapse;font-size:14px">'
-        "<tr><th>분류/키워드</th><th>카테고리</th><th>이미지</th><th>물품 정보</th><th>링크</th></tr>"
-        + "".join(rows)
-        + "</table></div>"
+        f"<h2>🛒 등외급몰 {head}</h2>"
+        f"<p>확인 시각: {checked_at}<br>"
+        "<small>🆕 신규 = 지난 확인 이후 새로 올라온 물품 · 판매 중 = 이미 올라와 있고 아직 남아 있는 물품. "
+        "다른 분이 구매하면 재고가 바로 없어질 수 있으니 구매 전에 사이트에서 확인하세요.</small></p>"
+        + "".join(blocks)
+        + "</div>"
     )
 
 
@@ -663,6 +681,12 @@ def main():
         run_inspect(load_json(SITE_CFG, {}), user, pw)
         return 0
 
+    mail_days = {int(x) for x in os.environ.get("MAIL_WEEKDAYS", "1,3").split(",") if x.strip().isdigit()}   # 월=0 … 화=1, 목=3
+    real_run = not (args.dry_run or args.test_email or args.inspect or args.baseline or args.preview_mail
+                    or args.discover or args.all_categories)
+    if real_run and os.environ.get("GITHUB_EVENT_NAME") == "schedule" and datetime.now(KST).weekday() not in mail_days:
+        print("예약 실행이지만 화·목이 아니어서 확인/메일을 건너뜁니다.")
+        return 0
     if args.all_categories:
         args.dry_run = True
     kwdata = load_json(KEYWORDS, {})
@@ -700,6 +724,7 @@ def main():
     print(f"수집한 항목 {len(items)}개, 키워드 {len(keywords)}개, 체크한 카테고리 {len(watch) if watch is not None else '-'}개")
 
     seen_state = load_json(SEEN, {})
+    mailed_date = seen_state.get("mailed_date")
     seen = set(seen_state.get("seen", []))
     baselined = set(seen_state["baselined_categories"]) if "baselined_categories" in seen_state else set(legacy_cats)
     watch_set = set(watch or [])
@@ -759,9 +784,19 @@ def main():
                    + (f" ({', '.join(sorted(cats))})" if cats else "")
                    + f", 신규로 남김 {left}건, 메일 미발송")
         print(status)
-    elif new:
-        send_mail(f"[등외급몰] 관심 물품 {len(new)}건 올라왔습니다", build_html(new, now))
-        seen.update(r["key"] for r in new)
+    elif found:
+        # 화·목 알림: 신규 + 아직 판매 중인 기존 물품을 한 통에 정리. 하루 한 번(신규가 더 생기면 추가 발송).
+        today_s = datetime.now(KST).strftime("%Y-%m-%d")
+        if seen_state.get("mailed_date") == today_s and not new:
+            print(f"오늘({today_s}) 이미 알림을 보냈고 새 물품이 없어 메일을 건너뜁니다.")
+        else:
+            new_now = {r["key"] for r in new}
+            for r in found:
+                r["is_new"] = r["key"] in new_now
+            send_mail(f"[등외급몰] 신규 {len(new)}건 · 판매 중 {len(found)}건" if new
+                      else f"[등외급몰] 판매 중 {len(found)}건 (신규 없음)", build_html(found, now))
+            seen.update(r["key"] for r in new)
+            mailed_date = today_s
 
     # 게시판용 부가 정보: 최초 확인일(이전 기록 유지)과 이번 실행에서의 신규 여부
     prev_seen = {m.get("link"): m.get("first_seen") for m in load_json(LATEST, {}).get("matches", [])}
@@ -772,7 +807,8 @@ def main():
         r["first_seen"] = prev_seen.get(r["link"]) or today
         r["is_new"] = r["key"] in new_keys
 
-    SEEN.write_text(json.dumps({"seen": sorted(seen), "baselined_categories": sorted(baselined)},
+    SEEN.write_text(json.dumps({"seen": sorted(seen), "baselined_categories": sorted(baselined),
+                                **({"mailed_date": mailed_date} if mailed_date else {})},
                                ensure_ascii=False, indent=1), encoding="utf-8")
     LATEST.write_text(json.dumps(
         {"checked_at": now, "status": status,

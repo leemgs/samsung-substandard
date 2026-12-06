@@ -6,7 +6,6 @@ export const REPO_URL = "https://github.com/leemgs/samsung-substandard";
 export const PAGES = [
   { key: "home", href: "./", label: "홈", icon: "🏠" },
   { key: "categories", href: "categories.html", label: "카테고리", icon: "🗂️" },
-  { key: "keywords", href: "keywords.html", label: "관심 키워드", icon: "🏷️" },
   { key: "results", href: "results.html", label: "확인 결과", icon: "📋" },
   { key: "settings", href: "settings.html", label: "설정", icon: "⚙️" },
   { key: "schedule", href: "schedule.html", label: "운영 안내", icon: "🗓️" },
@@ -49,14 +48,13 @@ export const fmtKst = (d) => new Intl.DateTimeFormat("ko-KR", {
   timeZone: "Asia/Seoul", month: "long", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false,
 }).format(d);
 
-// 자동 실행 스케줄(워크플로의 cron 과 동일): 매일 13:17 KST, 화·목 12:10~18:10 KST 1시간 간격
+// 자동 실행 스케줄(워크플로의 cron 과 동일): 화·목 12:10~18:10 KST 1시간 간격
 export function nextRuns(now = new Date(), count = 3) {
   const out = new Set();
   const base = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
   for (let d = -1; d <= 9; d++) {
     const day = new Date(base + d * 864e5);
     const [y, mo, dd] = [day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate()];
-    out.add(Date.UTC(y, mo, dd, 4, 17));                                   // 04:17 UTC = 13:17 KST
     if (day.getUTCDay() === 2 || day.getUTCDay() === 4) for (let h = 3; h <= 9; h++) out.add(Date.UTC(y, mo, dd, h, 10));
   }
   return [...out].filter((t) => t > now.getTime()).sort((a, b) => a - b).slice(0, count).map((t) => new Date(t));

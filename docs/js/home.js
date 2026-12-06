@@ -13,7 +13,7 @@ function stat(label, value, detail, { href, hot, small } = {}) {
 (async () => {
   const [latest, kw] = await Promise.all([loadLatest(), loadKeywords()]);
   const rows = latest?.matches || [];
-  const keywords = kw.data.keywords || [];
+  const watched = kw.data.watch_categories || [];
   const checked = parseKst(latest?.checked_at);
   const newRows = rows.filter((m) => m.is_new);
   const next = nextRuns(new Date(), 2);
@@ -39,7 +39,7 @@ function stat(label, value, detail, { href, hot, small } = {}) {
     stat("다음 자동 확인", next[0] ? fmtKst(next[0]).replace(/^\d+월 /, "") : "-", next[1] ? `그다음 ${fmtKst(next[1]).replace(/^\d+월 /, "")}` : "KST 기준", { href: "schedule.html", small: true }),
     stat("현재 일치 물품", `${rows.length}건`, `${new Set(rows.map((m) => m.category)).size}개 카테고리`, { href: "results.html" }),
     stat("새로 올라온 물품", `${newRows.length}건`, "마지막 확인에서 처음 본 물품", { href: "results.html?new=1", hot: newRows.length > 0 }),
-    stat("관심 키워드", `${keywords.length}개`, keywords.slice(0, 3).join(", ") || "등록된 키워드 없음", { href: "keywords.html" }),
+    stat("알림 카테고리", `${watched.length}개`, watched.slice(0, 3).join(", ") || "체크한 카테고리 없음", { href: "categories.html" }),
   ].join("");
 
   // ---- 카테고리 칩

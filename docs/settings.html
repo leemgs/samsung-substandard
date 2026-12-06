@@ -12,11 +12,11 @@
 <header id="site-header"></header>
 <main id="main" class="doc">
   <h1>⚙️ 설정</h1>
-  <p class="sub">키워드를 GitHub 저장소에 바로 저장하기 위한 연결 정보를 등록합니다.</p>
+  <p class="sub">카테고리 선택을 GitHub 저장소에 바로 저장하기 위한 연결 정보를 등록합니다.</p>
 
   <section>
     <h2>GitHub 저장소 연결</h2>
-    <p class="hint">GitHub <b>fine-grained 토큰</b>(이 저장소 한정, <b>Contents: Read and write</b> 권한)을 입력하면 [관심 키워드] 페이지에서 저장소에 바로 반영됩니다.</p>
+    <p class="hint">GitHub <b>fine-grained 토큰</b>(이 저장소 한정, <b>Contents: Read and write</b> 권한)을 입력하면 [카테고리] 페이지에서 저장소에 바로 반영됩니다.</p>
     <label>저장소 <input id="repo" placeholder="owner/repo" autocomplete="off"></label>
     <label>토큰 <input id="token" type="password" placeholder="github_pat_..." autocomplete="off"></label>
     <div class="row">
@@ -40,7 +40,7 @@
 
   <section>
     <h2>토큰이 없다면</h2>
-    <p>토큰 없이도 <a href="keywords.html">관심 키워드</a> 페이지의 <b>keywords.json 다운로드</b>로 파일을 받아 저장소의 <code>docs/data/keywords.json</code>에 직접 커밋할 수 있습니다.</p>
+    <p>토큰 없이도 저장소의 <code>docs/data/keywords.json</code> 의 <code>watch_categories</code>(체크한 카테고리 이름 목록)와 <code>notify_email</code>을 직접 수정해 커밋할 수 있습니다.</p>
   </section>
 </main>
 <footer id="site-footer"></footer>

@@ -9,7 +9,8 @@ let original = "";
 let query = "";
 let saving = false;
 
-const snap = () => JSON.stringify([...watch].sort());
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const snap = () => JSON.stringify({ w: [...watch].sort(), n: $("notify").value.trim() });
 const isDirty = () => snap() !== original;
 const known = () => new Set(catalog.groups.flatMap((g) => g.subs.map((s) => s.name)));
 
@@ -65,22 +66,27 @@ $("groups").onclick = (e) => {
   subs.forEach((s) => (all ? watch.delete(s.name) : watch.add(s.name)));
   render();
 };
-$("reset").onclick = () => { watch = new Set(JSON.parse(original)); setMsg("변경을 취소했습니다.", ""); render(); };
+$("notify").oninput = render;
+$("reset").onclick = () => { const o = JSON.parse(original); watch = new Set(o.w); $("notify").value = o.n; setMsg("변경을 취소했습니다.", ""); render(); };
 
 $("save").onclick = async () => {
   if (saving) return;
   const { repo, token } = getRepoConfig();
   if (!repo || !token) return setMsg("먼저 설정 페이지에서 저장소와 토큰을 등록하세요.", "err");
+  const email = $("notify").value.trim();
+  if (email && !EMAIL_RE.test(email)) return setMsg("수신 이메일 형식이 올바르지 않습니다.", "err");
   saving = true; $("save").disabled = true;
   try {
     setMsg("저장 중…", "");
     const mine = [...watch].sort();
     // 저장 직전에 최신 파일을 다시 읽어, 다른 화면에서 바꾼 키워드를 덮어쓰지 않도록 함
     const { data: latest } = await loadKeywords();
-    const body = JSON.stringify({ ...latest, watch_categories: mine, updated_at: new Date().toISOString() }, null, 2) + "\n";
+    const next = { ...latest, watch_categories: mine, updated_at: new Date().toISOString() };
+    if (email) next.notify_email = email; else delete next.notify_email;
+    const body = JSON.stringify(next, null, 2) + "\n";
     const res = await saveKeywordsFile(repo, token, body, `chore: update watch categories (${mine.slice(0, 5).join(", ")}${mine.length > 5 ? " 외" : ""})`);
     const verified = await verifySaved(repo, token, res.commit.sha, mine, "watch_categories");
-    base = { ...latest }; original = JSON.stringify(mine);
+    base = { ...next }; original = snap();
     setMsg(`${verified ? "✅ 저장 완료 · GitHub 반영 확인됨" : "⚠️ 저장은 됐지만 반영 내용을 확인하지 못했습니다"} (카테고리 ${mine.length}개) · 커밋 `,
       verified ? "ok" : "err", { href: res.commit.html_url, text: res.commit.sha.slice(0, 7) }, " — 다음 자동 확인부터 적용됩니다.");
   } catch (err) {
@@ -98,6 +104,7 @@ window.addEventListener("beforeunload", (e) => { if (isDirty()) { e.preventDefau
   base = data;
   catalog = cat && Array.isArray(cat.groups) ? cat : { groups: [] };
   watch = new Set(Array.isArray(data.watch_categories) ? data.watch_categories : []);
+  $("notify").value = data.notify_email || "";
   original = snap();
   render();
 })();
