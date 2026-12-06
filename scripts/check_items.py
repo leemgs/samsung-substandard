@@ -385,75 +385,44 @@ def scrape_items(page, cfg):
 DISCOVER_JS = r"""
 () => {
   const out = new Map();
-  for (const a of document.querySelectorAll('a[href]')) {
-    let u; try { u = new URL(a.getAttribute('href'), location.href); } catch { continue; }
-    if (u.origin !== location.origin) continue;
-    if (!/^\/[^\/]+\/all-[^\/]+\/?$/.test(u.pathname)) continue;
-    const name = (a.textContent || a.getAttribute('title') || a.querySelector('img')?.alt || '').replace(/\s+/g, ' ').trim();
-    if (!name || name.length > 30) continue;
-    const key = u.origin + u.pathname.replace(/\/?$/, '/');
-    if (!out.has(key)) out.set(key, name);
+  const PATH = /^\/[^\/]+\/all-[^\/]+\/?$/;
+  for (const a of document.querySelectorAll('a, button, [onclick]')) {
+    const cand = [a.getAttribute('href') || ''];
+    const oc = a.getAttribute('onclick') || '';
+    const m = oc.match(/(?:window\.open\(|location\.href\s*=\s*)\s*['"]([^'"]+)['"]/);
+    if (m) cand.push(m[1]);
+    for (const raw of cand) {
+      let u; try { u = new URL(raw, location.href); } catch { continue; }
+      if (u.origin !== location.origin || !PATH.test(u.pathname)) continue;
+      const name = (a.textContent || a.getAttribute('title') || a.querySelector('img')?.alt || '').replace(/\s+/g, ' ').trim();
+      if (!name || name.length > 30) continue;
+      const key = u.origin + u.pathname.replace(/\/?$/, '/');
+      if (!out.has(key)) out.set(key, name);
+    }
   }
   return [...out].map(([url, name]) => ({ url, name }));
 }
 """
 
 
-ALL_LINKS_JS = r"""
-() => {
-  const out = new Map();
-  for (const a of document.querySelectorAll('a[href]')) {
-    let u; try { u = new URL(a.getAttribute('href'), location.href); } catch { continue; }
-    if (u.origin !== location.origin) continue;
-    const key = u.pathname + u.search;
-    if (!out.has(key)) out.set(key, (a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40));
-  }
-  return [...out].map(([path, text]) => ({ path, text }));
-}
-"""
-
-
-MENU_DUMP_JS = r"""
-() => {
-  const sel = 'header, nav, [id*=gnb i], [class*=gnb i], [class*=menu i], [class*=categ i], [class*=nav i]';
-  const seen = new Set(), out = [];
-  for (const root of document.querySelectorAll(sel)) {
-    for (const el of root.querySelectorAll('a, button, li, span, div, dt, dd')) {
-      if (el.children.length > 3) continue;
-      const text = (el.textContent || '').replace(/\\s+/g, ' ').trim();
-      if (!text || text.length > 30 || /님|안녕하세요/.test(text)) continue;
-      const attrs = {};
-      for (const a of el.attributes) if (/^(href|onclick|data-.*|id|class|role)$/.test(a.name)) attrs[a.name] = a.value.slice(0, 90);
-      const key = el.tagName + text + JSON.stringify(attrs);
-      if (seen.has(key)) continue;
-      seen.add(key);
-      out.push({ tag: el.tagName.toLowerCase(), text, attrs, hidden: el.offsetParent === null });
-    }
-  }
-  return out;
-}
-"""
-
-
 def discover_categories(page, cfg):
-    """로그인된 상태에서 홈의 메뉴 링크(/<분류>/all-<분류>/)를 읽어 하위 카테고리 후보를 돌려준다."""
+    """로그인된 상태에서 홈의 메뉴(href 또는 onclick 의 /<분류>/all-<분류>/ 주소)를 읽어 하위 카테고리 후보를 돌려준다.
+    하위 메뉴가 클릭해야 펼쳐지는 구조일 수 있어, 상위 메뉴 버튼을 차례로 눌러 펼친 뒤 다시 읽는다."""
     base = os.environ.get("FAMILYNET_URL") or cfg["base_url"]
     page.goto(base, timeout=cfg.get("timeout_ms", 30000), wait_until="domcontentloaded")
     settle(page)
-    found = page.evaluate(DISCOVER_JS)
-    print(f"카테고리 메뉴 탐색: 링크 {len(found)}개 (페이지: {page.url})")
-    if not found:   # 구조 파악용 진단: 내부 링크 전체를 출력
-        links = page.evaluate(ALL_LINKS_JS)
-        print(f"  [진단] 내부 링크 {len(links)}개")
-        for l in links[:60]:
-            if re.search(r"님|안녕하세요", l["text"]):
-                continue
-            print(f"   · {l['path']}  |  {l['text']}")
-        dump = page.evaluate(MENU_DUMP_JS)
-        print(f"  [진단] 메뉴 후보 요소 {len(dump)}개")
-        for d in dump[:250]:
-            print(f"   ▸ <{d['tag']}> {d['text']!r} {json.dumps(d['attrs'], ensure_ascii=False)}{' (숨김)' if d['hidden'] else ''}")
-
+    found = {f["url"]: f for f in page.evaluate(DISCOVER_JS)}
+    tops = page.locator("a.item__button, button.item__button")
+    for i in range(min(tops.count(), 12)):   # 상위 메뉴를 하나씩 눌러 하위 메뉴를 펼침(페이지 이동 없음)
+        try:
+            tops.nth(i).click(timeout=3000)
+            page.wait_for_timeout(300)
+            for f in page.evaluate(DISCOVER_JS):
+                found.setdefault(f["url"], f)
+        except Exception:  # noqa: BLE001  보조 기능: 한 메뉴가 안 눌려도 계속
+            continue
+    found = list(found.values())
+    print(f"카테고리 메뉴 탐색: 링크 {len(found)}개")
     for f in found:
         print(f"  - {f['name']} → {f['url']}")
     return found
