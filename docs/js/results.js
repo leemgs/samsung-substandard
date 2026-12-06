@@ -1,10 +1,11 @@
-import { $, esc, safeUrl, store, initLayout, parseItem, parseKst, ago, loadLatest, loadMarket, modelCodes, won, coupangSearchUrl, naverSearchUrl } from "./common.js";
+import { $, esc, safeUrl, store, initLayout, parseItem, parseKst, ago, loadLatest, loadMarket, loadCatalog, modelCodes, won, coupangSearchUrl, naverSearchUrl } from "./common.js";
 
 initLayout("results");
 
 const SIZES = [10, 20, 30, 50, 70, 100];
-const SORTS = ["default", "price-asc", "price-desc", "discount-desc"];
-const state = { rows: [], q: "", category: "", newOnly: false, sort: "default", size: 20, page: 1, market: null };
+const SORTS = ["default", "new-first", "category", "name", "price-asc", "price-desc", "discount-desc"];
+const state = { rows: [], q: "", category: "", newOnly: false, sort: "default", size: 20, page: 1, market: null, pmin: null, pmax: null, groupOf: new Map(), groupOrder: [] };
+const numParam = (v) => (v !== null && v !== "" && Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : null);
 
 // ---- URL/저장값 → 상태 (링크로 필터 상태를 공유할 수 있음)
 (function restore() {
@@ -16,6 +17,8 @@ const state = { rows: [], q: "", category: "", newOnly: false, sort: "default", 
   state.newOnly = p.get("new") === "1";
   state.sort = SORTS.includes(p.get("sort")) ? p.get("sort") : "default";
   state.page = Math.max(1, Number(p.get("page")) || 1);
+  state.pmin = numParam(p.get("pmin"));
+  state.pmax = numParam(p.get("pmax"));
 })();
 
 function syncUrl() {
@@ -25,6 +28,8 @@ function syncUrl() {
   if (state.newOnly) p.set("new", "1");
   if (state.sort !== "default") p.set("sort", state.sort);
   if (state.size !== 20) p.set("size", state.size);
+  if (state.pmin !== null) p.set("pmin", state.pmin);
+  if (state.pmax !== null) p.set("pmax", state.pmax);
   if (state.page > 1) p.set("page", state.page);
   const qs = p.toString();
   history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
@@ -43,15 +48,41 @@ function marketOf(m) {
   return { model, price: null, pct: null };
 }
 
+const tokensOf = () => state.q.toLowerCase().split(/\s+/).filter(Boolean);
+const escRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// 검색어와 일치한 부분을 강조(HTML 이스케이프 후 mark 로 감쌈)
+function hl(text) {
+  const tk = tokensOf();
+  if (!tk.length) return esc(text);
+  // 글자 사이의 공백은 있어도 되고 없어도 됨(검색 규칙과 동일: 갤럭시북 ↔ 갤럭시 북)
+  const re = new RegExp("(" + tk.map((k) => [...k].map(escRe).join("\\s*")).join("|") + ")", "gi");
+  return String(text ?? "").split(re).map((p, i) => (i % 2 ? `<mark>${esc(p)}</mark>` : esc(p))).join("");
+}
+
 function filtered() {
   let r = state.rows.slice();
   if (state.category) r = r.filter((m) => m.category === state.category);
   if (state.newOnly) r = r.filter((m) => m.is_new);
-  const tokens = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const tokens = tokensOf();
   if (tokens.length) r = r.filter((m) => {
     const t = `${m.category || ""} ${m.keyword || ""} ${m.text || ""}`.toLowerCase();
-    return tokens.every((k) => t.includes(k));
+    const tc = t.replace(/\s+/g, "");       // 공백 없이 입력해도 찾도록(예: 갤럭시북 ↔ 갤럭시 북)
+    return tokens.every((k) => t.includes(k) || tc.includes(k));
   });
+  if (state.pmin !== null || state.pmax !== null) r = r.filter((m) => {
+    const price = parseItem(m.text).priceNum;
+    if (price == null) return false;
+    const man = price / 10000;
+    return (state.pmin === null || man >= state.pmin) && (state.pmax === null || man <= state.pmax);
+  });
+  if (state.sort === "new-first") {
+    r = r.map((m, i) => [m, i]).sort((a, b) => (b[0].is_new ? 1 : 0) - (a[0].is_new ? 1 : 0) || a[1] - b[1]).map((x) => x[0]);
+  } else if (state.sort === "category") {
+    const rank = (m) => { const i = state.groupOrder.indexOf(state.groupOf.get(m.category)); return i < 0 ? 999 : i; };
+    r = r.map((m, i) => [m, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || (a[0].category || "").localeCompare(b[0].category || "", "ko") || a[1] - b[1]).map((x) => x[0]);
+  } else if (state.sort === "name") {
+    r.sort((a, b) => parseItem(a.text).title.localeCompare(parseItem(b.text).title, "ko"));
+  }
   if (state.sort === "discount-desc") {
     r.sort((a, b) => {
       const da = marketOf(a).pct, db = marketOf(b).pct;
@@ -60,7 +91,7 @@ function filtered() {
       if (db == null) return -1;
       return db - da;
     });
-  } else if (state.sort !== "default") {
+  } else if (state.sort === "price-asc" || state.sort === "price-desc") {
     const dir = state.sort === "price-asc" ? 1 : -1;
     r.sort((a, b) => {
       const pa = parseItem(a.text).priceNum, pb = parseItem(b.text).priceNum;
@@ -107,7 +138,7 @@ function draw() {
   state.page = Math.min(Math.max(1, state.page), pages);
   const start = (state.page - 1) * state.size;
   const slice = list.slice(start, start + state.size);
-  const filtering = !!(state.q || state.category || state.newOnly);
+  const filtering = !!(state.q || state.category || state.newOnly || state.pmin !== null || state.pmax !== null);
 
   $("total").textContent = total
     ? `총 ${total}건${filtering ? ` (전체 ${state.rows.length}건 중)` : ""} · ${start + 1}–${start + slice.length}번째`
@@ -116,13 +147,13 @@ function draw() {
 
   $("matches").innerHTML = slice.length ? slice.map((m, i) => {
     const it = parseItem(m.text), link = safeUrl(m.link), img = safeUrl(m.image);
-    const name = link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(it.title)}</a>` : esc(it.title);
+    const name = link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${hl(it.title)}</a>` : hl(it.title);
     return `<tr>
       <td class="num" data-label="번호">${total - start - i}</td>
-      <td class="cat" data-label="카테고리">${esc(m.category || "-")}${m.keyword && m.keyword !== m.category ? `<br><span class="tag">${esc(m.keyword)}</span>` : ""}</td>
+      <td class="cat" data-label="카테고리">${hl(m.category || "-")}${m.keyword && m.keyword !== m.category ? `<br><span class="tag">${esc(m.keyword)}</span>` : ""}</td>
       <td class="prod" data-label="상품"><div class="pwrap">
         <span class="thumb">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>
-        <div class="ptxt">${m.is_new ? '<span class="new">NEW</span> ' : ""}${name}${it.desc ? `<small>${esc(it.desc.slice(0, 110))}</small>` : ""}</div></div></td>
+        <div class="ptxt">${m.is_new ? '<span class="new">NEW</span> ' : ""}${name}${it.desc ? `<small>${hl(it.desc.slice(0, 110))}</small>` : ""}</div></div></td>
       <td class="price" data-label="직원가">${esc(it.price)}</td>
       <td class="mprice" data-label="판매가">${marketCell(m)}</td>
       <td class="date" data-label="최초 확인">${esc(m.first_seen || "-")}</td></tr>`;
@@ -147,13 +178,22 @@ function draw() {
 
 // ---- 입력 이벤트
 let timer;
-$("q").oninput = (e) => { clearTimeout(timer); timer = setTimeout(() => { state.q = e.target.value.trim(); state.page = 1; draw(); }, 150); };
+$("q").oninput = (e) => { $("q-clear").hidden = !e.target.value; clearTimeout(timer); timer = setTimeout(() => { state.q = e.target.value.trim(); state.page = 1; draw(); }, 150); };
+$("q-clear").onclick = () => { $("q").value = ""; $("q-clear").hidden = true; state.q = ""; state.page = 1; draw(); $("q").focus(); };
+const onPrice = () => { state.pmin = numParam($("pmin").value); state.pmax = numParam($("pmax").value); state.page = 1; draw(); };
+$("pmin").oninput = $("pmax").oninput = () => { clearTimeout(timer); timer = setTimeout(onPrice, 250); };
+document.addEventListener("keydown", (e) => {            // '/' 로 검색창 이동, Esc 로 검색어 지우기
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");
+  if (e.key === "/" && !typing) { e.preventDefault(); $("q").focus(); }
+  else if (e.key === "Escape" && document.activeElement === $("q") && $("q").value) $("q-clear").click();
+});
 $("category").onchange = (e) => { state.category = e.target.value; state.page = 1; draw(); };
 $("sort").onchange = (e) => { state.sort = e.target.value; state.page = 1; draw(); };
 $("new-only").onchange = (e) => { state.newOnly = e.target.checked; state.page = 1; draw(); };
 $("clear").onclick = () => {
-  Object.assign(state, { q: "", category: "", newOnly: false, sort: "default", page: 1 });
-  $("q").value = ""; $("category").value = ""; $("new-only").checked = false; $("sort").value = "default"; draw();
+  Object.assign(state, { q: "", category: "", newOnly: false, sort: "default", page: 1, pmin: null, pmax: null });
+  $("q").value = ""; $("q-clear").hidden = true; $("category").value = ""; $("new-only").checked = false; $("sort").value = "default";
+  $("pmin").value = ""; $("pmax").value = ""; draw();
 };
 $("pager").onclick = (e) => { const n = Number(e.target.dataset.page); if (n) { state.page = n; draw(); window.scrollTo({ top: 0, behavior: "smooth" }); } };
 $("page-size").onchange = (e) => {
@@ -165,7 +205,8 @@ $("page-size").onchange = (e) => {
 };
 
 (async () => {
-  const [latest, market] = await Promise.all([loadLatest(), loadMarket()]);
+  const [latest, market, catalog] = await Promise.all([loadLatest(), loadMarket(), loadCatalog()]);
+  (catalog?.groups || []).forEach((g) => { state.groupOrder.push(g.name); g.subs.forEach((sub) => state.groupOf.set(sub.name, g.name)); });
   state.market = market;
   if (!latest) { $("status").textContent = "결과를 불러오지 못했습니다."; draw(); return; }
   state.rows = latest.matches || [];
@@ -181,11 +222,19 @@ $("page-size").onchange = (e) => {
       ? `⚠️ 마지막 확인이 ${ago(checked)}입니다. 그 사이 판매되어 재고가 없어졌을 수 있으니 구매 전에 사이트에서 확인하세요.`
       : "※ 마지막 확인 시점 기준입니다. 다른 분이 구매하면 재고가 바로 없어질 수 있습니다.";
   }
-  const cats = [...new Set(state.rows.map((m) => m.category).filter(Boolean))];
-  if (state.category && !cats.includes(state.category)) cats.push(state.category);
-  $("category").innerHTML = '<option value="">전체</option>' + cats.map((c) => `<option>${esc(c)}</option>`).join("");
+  // 카테고리: 대분류별로 묶고 물품 수를 표시
+  const cnt = new Map();
+  state.rows.forEach((m) => m.category && cnt.set(m.category, (cnt.get(m.category) || 0) + 1));
+  if (state.category && !cnt.has(state.category)) cnt.set(state.category, 0);
+  const byGroup = new Map();
+  [...cnt.keys()].forEach((c) => { const g = state.groupOf.get(c) || "기타"; (byGroup.get(g) || byGroup.set(g, []).get(g)).push(c); });
+  const gOrder = [...state.groupOrder, "기타"].filter((g) => byGroup.has(g));
+  $("category").innerHTML = `<option value="">전체 (${state.rows.length})</option>` + gOrder.map((g) =>
+    `<optgroup label="${esc(g)}">${byGroup.get(g).map((c) => `<option value="${esc(c)}">${esc(c)} (${cnt.get(c)})</option>`).join("")}</optgroup>`).join("");
   $("category").value = state.category;
   $("q").value = state.q;
+  $("q-clear").hidden = !state.q;
+  $("pmin").value = state.pmin ?? ""; $("pmax").value = state.pmax ?? "";
   $("new-only").checked = state.newOnly;
   $("sort").value = state.sort;
   $("page-size").value = String(state.size);

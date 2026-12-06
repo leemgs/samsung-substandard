@@ -17,8 +17,11 @@
 
   <section>
     <div class="filters">
-      <label>검색
-        <input id="q" type="search" placeholder="제품명·모델명·카테고리 (공백=모두 포함)" autocomplete="off">
+      <label>검색 <small>( / 키로 이동)</small>
+        <span class="qwrap">
+          <input id="q" type="search" placeholder="제품명·모델명·카테고리 (공백=모두 포함)" autocomplete="off">
+          <button id="q-clear" type="button" class="ghost" hidden aria-label="검색어 지우기">✕</button>
+        </span>
       </label>
       <label>카테고리
         <select id="category" style="width:100%"><option value="">전체</option></select>
@@ -26,10 +29,17 @@
       <label>정렬
         <select id="sort" style="width:100%">
           <option value="default">기본(수집 순)</option>
+          <option value="new-first">신규 먼저</option>
+          <option value="category">카테고리순</option>
+          <option value="name">이름순</option>
           <option value="price-asc">직원가 낮은순</option>
           <option value="price-desc">직원가 높은순</option>
           <option value="discount-desc">할인율 높은순 (판매가 대비)</option>
         </select>
+      </label>
+      <label class="full">직원가 범위 <small>(만원, 비우면 제한 없음)</small>
+        <span class="range"><input id="pmin" type="number" min="0" step="1" inputmode="numeric" placeholder="최소"> ~
+        <input id="pmax" type="number" min="0" step="1" inputmode="numeric" placeholder="최대"> 만원</span>
       </label>
       <div class="full checks">
         <label><input id="new-only" type="checkbox"> NEW만 보기</label>
