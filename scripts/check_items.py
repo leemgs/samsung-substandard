@@ -640,6 +640,8 @@ def main():
                     help="읽기 전용: 목록 페이지의 페이지 번호/더보기 구조와 총 개수 문구를 출력")
     ap.add_argument("--discover", action="store_true",
                     help="읽기 전용: 로그인 후 사이트 메뉴에서 하위 카테고리 URL 을 찾아 docs/data/categories.json 갱신")
+    ap.add_argument("--all-categories", action="store_true",
+                    help="읽기 전용 점검: 체크 여부와 무관하게 모든 하위 카테고리를 조회(메일/상태 저장 없음, --dry-run 강제)")
     ap.add_argument("--baseline", action="store_true",
                     help="현재 일치 물품을 '이미 본 것'으로만 기록하고 메일은 보내지 않음")
     ap.add_argument("--categories", default=os.environ.get("BASELINE_CATEGORIES", ""),
@@ -661,11 +663,16 @@ def main():
         run_inspect(load_json(SITE_CFG, {}), user, pw)
         return 0
 
+    if args.all_categories:
+        args.dry_run = True
     kwdata = load_json(KEYWORDS, {})
     keywords = [k.strip() for k in kwdata.get("keywords", []) if k.strip()]
     # 웹앱 '카테고리' 메뉴에서 체크한 하위 카테고리. 키가 없으면(구버전) site.json 의 list_urls 를 그대로 사용.
     watch = None
-    if "watch_categories" in kwdata:
+    if args.all_categories:
+        cat0 = load_json(CATALOG, load_json(CAT_SEED, {"groups": []}))
+        watch = [sub["name"] for g in cat0.get("groups", []) for sub in g.get("subs", [])]
+    elif "watch_categories" in kwdata:
         watch = [w.strip() for w in kwdata.get("watch_categories") or [] if isinstance(w, str) and w.strip()]
     if not keywords and not watch and not args.discover:
         print("등록된 키워드/카테고리가 없습니다. docs 웹앱에서 추가하세요.")

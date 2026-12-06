@@ -18,6 +18,10 @@ on:
         description: "읽기 전용: 사이트 메뉴에서 하위 카테고리 URL 을 찾아 docs/data/categories.json 갱신"
         type: boolean
         default: false
+      all_categories:
+        description: "읽기 전용 점검: 체크 여부와 무관하게 모든 하위 카테고리를 조회해 결과만 출력 (메일/상태 저장 없음)"
+        type: boolean
+        default: false
       baseline:
         description: "현재 일치 물품을 기준선으로만 저장 (메일 미발송)"
         type: boolean
@@ -72,12 +76,13 @@ jobs:
           [ "${{ inputs.baseline }}" = "true" ] && ARGS="$ARGS --baseline"
           [ "${{ inputs.inspect }}" = "true" ] && ARGS="$ARGS --inspect"
           [ "${{ inputs.discover }}" = "true" ] && ARGS="$ARGS --discover"
+          [ "${{ inputs.all_categories }}" = "true" ] && ARGS="$ARGS --all-categories"
           [ "${{ inputs.preview_mail }}" = "true" ] && ARGS="$ARGS --preview-mail"
           python scripts/check_items.py $ARGS
 
       - name: "Update market prices (판매가 - 쿠팡/네이버)"
         # 실제 실행(메일 모드)일 때만, 키가 있는 공급자(쿠팡 파트너스·네이버 쇼핑)로 판매가를 조회한다. 실패해도 알림 실행은 성공으로 유지.
-        if: success() && !(inputs.dry_run || inputs.test_email || inputs.inspect || inputs.preview_mail || inputs.discover)
+        if: success() && !(inputs.dry_run || inputs.test_email || inputs.inspect || inputs.preview_mail || inputs.discover || inputs.all_categories)
         continue-on-error: true
         env:
           COUPANG_ACCESS_KEY: ${{ secrets.COUPANG_ACCESS_KEY }}
