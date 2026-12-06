@@ -44,7 +44,7 @@ docs/ (GitHub Pages 웹앱: 카테고리 관리·결과 확인)
 | 키 | 의미 (현재 값) |
 | --- | --- |
 | `login_url`, `user_selector`, `password_selector`, `submit_selector` | 로그인 화면과 입력칸·버튼 (`#inpUserAccount`, `#inpUserPassword`, `#loginBtn`) |
-| `list_urls` | 확인할 카테고리 목록. `{"url": …, "category": "모니터"}` 형식이며 **카테고리명도 키워드 매칭에 쓰입니다.** 현재: 세탁건조기, 모니터, 에어컨 |
+| `list_urls` | 예전 방식(키워드)용 기본 목록. 웹앱 **카테고리** 메뉴에서 저장한 `watch_categories` 가 있으면 **무시**되고, 체크한 카테고리의 주소(`docs/data/categories.json`)만 조회합니다 |
 | `item_selector` | 상품 카드 선택자 (`.item-inner`) |
 | `load_more_selector`, `max_more` | `더보기` 버튼(`#morePrd`)을 끝까지 눌러 전체 수집 |
 | `empty_text` | 빈 카테고리 안내문 ("판매 가능한 상품이 없습니다") — 이 경우 0건을 정상으로 처리 |
@@ -68,8 +68,8 @@ Actions → *Familynet Alert* → **Run workflow** 의 입력값:
 | `baseline` | 현재 일치 물품을 "이미 본 것"으로만 기록 (메일 없음). `baseline_categories`(예: `모니터,에어컨`)로 일부 카테고리만 처리 가능 |
 | `inspect` | 읽기 전용 점검: `더보기`/페이지 구조, 총 개수, 카테고리 링크를 로그로 출력하고 스크린샷을 아티팩트로 저장 |
 
-- 키워드는 공백으로 나눈 단어가 **모두** 포함될 때 일치(대소문자 무시)하며 물품명과 **카테고리명**을 함께 검사합니다. 한 번 알린 물품은 `state/seen.json` 으로 중복 발송하지 않습니다.
-- 상태 저장(커밋)은 웹앱 키워드 저장 등과 동시에 겹쳐도 유실되지 않도록 **최대 5회 재시도**합니다.
+- 알림 대상은 웹앱 **카테고리** 메뉴에서 체크한 하위 카테고리의 물품입니다(키워드 입력 방식은 제거됨. `keywords.json` 의 `keywords` 는 `watch_categories` 가 없을 때만 쓰는 호환용 값). 이미 알린 물품은 `state/seen.json` 으로 신규 판정에서 제외됩니다.
+- 상태 저장(커밋)은 웹앱 카테고리 저장 등과 동시에 겹쳐도 유실되지 않도록 **최대 5회 재시도**합니다.
 - 로컬: `pip install -r scripts/requirements.txt && playwright install chromium` 후 `python scripts/check_items.py --dry-run`.
 
 **데이터 파일**
@@ -236,7 +236,7 @@ GitHub → 우측 상단 프로필 → **Settings → Developer settings → Per
 
 생성 직후 한 번만 보이는 토큰(`github_pat_...`)을 복사해 둡니다.
 
-> ⚠️ 웹앱 *설정* 페이지에 넣는 키워드 저장용 토큰(**Contents: Read and write**)과는 **별도 토큰**입니다. 권한을 섞지 말고 용도별로 따로 만드세요. 토큰은 스케줄러 설정 외에는 저장소·README·이슈·채팅에 붙여넣지 마세요.
+> ⚠️ 웹앱 *설정* 페이지에 넣는 카테고리 저장용 토큰(**Contents: Read and write**)과는 **별도 토큰**입니다. 권한을 섞지 말고 용도별로 따로 만드세요. 토큰은 스케줄러 설정 외에는 저장소·README·이슈·채팅에 붙여넣지 마세요.
 
 ### 2단계. 호출이 되는지 먼저 확인 (터미널)
 

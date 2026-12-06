@@ -79,7 +79,7 @@ $("save").onclick = async () => {
   try {
     setMsg("저장 중…", "");
     const mine = [...watch].sort();
-    // 저장 직전에 최신 파일을 다시 읽어, 다른 화면에서 바꾼 키워드를 덮어쓰지 않도록 함
+    // 저장 직전에 최신 파일을 다시 읽어, 다른 곳에서 바뀐 값을 덮어쓰지 않도록 함
     const { data: latest } = await loadKeywords();
     const next = { ...latest, watch_categories: mine, updated_at: new Date().toISOString() };
     if (email) next.notify_email = email; else delete next.notify_email;
