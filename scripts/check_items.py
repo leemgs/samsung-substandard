@@ -566,6 +566,58 @@ def build_html(matches, checked_at):
     )
 
 
+ISSUE_DIR = ROOT / "issue_out"
+WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"]
+ISSUE_BODY_LIMIT = 60000   # GitHub 본문 한도(65,536자)보다 여유 있게
+
+
+def _md(text):
+    """마크다운 표 셀용 이스케이프(HTML 태그 무력화, 파이프/개행 제거)."""
+    return html.escape(" ".join(str(text or "").split()), quote=False).replace("|", "\\|")
+
+
+def build_markdown(matches, checked_at):
+    """메일과 같은 내용을 GitHub 이슈용 마크다운으로: 카테고리별 표, 신규는 🆕 신규."""
+    order, groups = [], {}
+    for m in matches:
+        c = m.get("category") or "기타"
+        if c not in groups:
+            groups[c], _ = [], order.append(c)
+        groups[c].append(m)
+    n_new = sum(1 for m in matches if m.get("is_new"))
+    out = [f"확인 시각: {checked_at}", "",
+           "> 🆕 신규 = 지난 확인 이후 새로 올라온 물품 · 판매 중 = 이미 올라와 있고 아직 남아 있는 물품. "
+           "다른 분이 구매하면 재고가 바로 없어질 수 있으니 구매 전에 사이트에서 확인하세요.", ""]
+    for c in order:
+        items = sorted(groups[c], key=lambda m: not m.get("is_new"))
+        cn = sum(1 for m in items if m.get("is_new"))
+        out += [f"### {_md(c)} — 총 {len(items)}건" + (f" · 신규 {cn}건" if cn else ""), "",
+                "| 구분 | 이미지 | 상품 | 직원가 | 링크 |", "|---|---|---|---|---|"]
+        for m in items:
+            t = re.match(r"^(.*?)\s*([\d,]{4,})\s*원\s*(?:구매하기)?\s*(.*)$", m["text"] or "")
+            title, price = (t.group(1), t.group(2) + "원") if t else (m["text"], "-")
+            img = (f'<img src="{html.escape(m["image"])}" width="64">' if (m.get("image") or "").startswith("http") else "")
+            link = f'[바로가기]({m["link"]})' if (m.get("link") or "").startswith("http") else "-"
+            tag = "**🆕 신규**" if m.get("is_new") else "판매 중"
+            out.append(f"| {tag} | {img} | {_md(title)[:140]} | {price} | {link} |")
+        out.append("")
+    body = "\n".join(out)
+    if len(body) > ISSUE_BODY_LIMIT:
+        body = body[:ISSUE_BODY_LIMIT].rsplit("\n", 1)[0] + "\n\n… (길이 제한으로 일부 생략되었습니다. 전체 목록은 웹앱 확인 결과 페이지를 보세요.)"
+    return body, n_new
+
+
+def write_issue_files(found, new, now, today_s):
+    """메일 발송 뒤 워크플로의 'Post GitHub issue' 단계가 읽을 파일을 만든다(저장소에 커밋되지 않음)."""
+    body, n_new = build_markdown(found, now)
+    wd = WEEKDAYS[datetime.strptime(today_s, "%Y-%m-%d").weekday()]
+    meta = {"date": today_s, "title": f"{today_s}({wd}) 신규 {n_new}건 · 판매 중 {len(found)}건",
+            "new": n_new, "total": len(found), "checked_at": now}
+    ISSUE_DIR.mkdir(exist_ok=True)
+    (ISSUE_DIR / "body.md").write_text(body, encoding="utf-8")
+    (ISSUE_DIR / "meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
+
+
 def send_mail(subject, html_body):
     mail = load_json(MAIL_CFG, {})
     password = os.environ.get("GMAIL_APP_PASSWORD")
@@ -797,6 +849,10 @@ def main():
                       else f"[등외급몰] 판매 중 {len(found)}건 (신규 없음)", build_html(found, now))
             seen.update(r["key"] for r in new)
             mailed_date = today_s
+            try:   # 이슈 기록은 보조 기능: 실패해도 메일/상태 저장에는 영향 없음
+                write_issue_files(found, new, now, today_s)
+            except Exception as e:  # noqa: BLE001
+                print(f"이슈 기록용 파일 생성 실패(무시): {e}")
 
     # 게시판용 부가 정보: 최초 확인일(이전 기록 유지)과 이번 실행에서의 신규 여부
     prev_seen = {m.get("link"): m.get("first_seen") for m in load_json(LATEST, {}).get("matches", [])}

@@ -40,6 +40,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: familynet-alert
@@ -90,6 +91,14 @@ jobs:
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
           MARKET_PROVIDERS: ${{ vars.MARKET_PROVIDERS }}
         run: python scripts/market_prices.py
+
+      - name: "Post GitHub issue (메일과 같은 내용을 이슈로 기록)"
+        # 메일을 보낸 실행에서만 issue_out/ 이 만들어진다. 하루 1개 이슈, 같은 날 추가 발송분은 댓글. 실패해도 알림 실행은 성공으로 유지.
+        if: success()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/post_issue.py
 
       - name: Upload debug artifacts
         if: failure() || inputs.inspect
