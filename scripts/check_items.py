@@ -308,6 +308,7 @@ def site_total(page):
 
 
 SCRAPED_OK = set()   # 목록을 정상 조회한 카테고리(빈 목록 포함)
+WARN_CATS = set()    # 조회에 실패했거나 일부만 수집된 카테고리(다음 실행의 재등록 판단에서 제외)
 CAT_FAILURES = []
 
 
@@ -332,6 +333,7 @@ def scrape_entry(page, cfg, entry, base, selector, empty_text, timeout):
         if total is not None and len(found) < total and state != "empty":
             warn = f"[{category or page.url}] 총 {total}개 중 {len(found)}개만 수집"
             SCRAPE_WARNINGS.append(warn)
+            WARN_CATS.add(category)
             print(f"  ⚠️ {warn} — load_more_selector/next_page_selector 설정을 확인하세요.")
         if state == "empty":
             break
@@ -369,6 +371,7 @@ def scrape_items(page, cfg):
             msg = f"[{name}] 조회 실패: {str(e).splitlines()[0][:120]}"
             print(f"  ⚠️ {msg}")
             CAT_FAILURES.append(msg)
+            WARN_CATS.add(entry.get("category"))
             SCRAPE_WARNINGS.append(msg)
     if entries and failed == len(entries):
         raise RuntimeError("모든 카테고리 조회에 실패했습니다: " + "; ".join(CAT_FAILURES)[:400])
@@ -542,7 +545,7 @@ def build_html(matches, checked_at):
             link = (f'<a href="{html.escape(m["link"])}">바로가기</a>' if m.get("link") else "-")
             img = (f'<img src="{html.escape(m["image"])}" width="80">' if m.get("image") else "")
             new = bool(m.get("is_new"))
-            tag = ('<b style="color:#d93025">🆕 신규</b>' if new else '<span style="color:#667085">판매 중</span>')
+            tag = ('<b style="color:#d93025">🆕 신규</b>' + (' <small style="color:#667085">재등록</small>' if m.get("relisted") else "") if new else '<span style="color:#667085">판매 중</span>')
             bg = ' style="background:#fff8e1"' if new else ""
             rows.append(
                 f"<tr{bg}><td {td}>{tag}</td><td {td}>{img}</td>"
@@ -559,7 +562,7 @@ def build_html(matches, checked_at):
         '<div style="font-family:sans-serif">'
         f"<h2>🛒 등외급몰 {head}</h2>"
         f"<p>확인 시각: {checked_at}<br>"
-        "<small>🆕 신규 = 지난 확인 이후 새로 올라온 물품 · 판매 중 = 이미 올라와 있고 아직 남아 있는 물품. "
+        "<small>🆕 신규 = 지난 확인 이후 새로 올라온(또는 다시 올라온) 물품 · 판매 중 = 이미 올라와 있고 아직 남아 있는 물품. "
         "다른 분이 구매하면 재고가 바로 없어질 수 있으니 구매 전에 사이트에서 확인하세요.</small></p>"
         + "".join(blocks)
         + "</div>"
@@ -598,7 +601,7 @@ def build_markdown(matches, checked_at):
             title, price = (t.group(1), t.group(2) + "원") if t else (m["text"], "-")
             img = (f'<img src="{html.escape(m["image"])}" width="64">' if (m.get("image") or "").startswith("http") else "")
             link = f'[바로가기]({m["link"]})' if (m.get("link") or "").startswith("http") else "-"
-            tag = "**🆕 신규**" if m.get("is_new") else "판매 중"
+            tag = ("**🆕 신규**" + (" (재등록)" if m.get("relisted") else "")) if m.get("is_new") else "판매 중"
             out.append(f"| {tag} | {img} | {_md(title)[:140]} | {price} | {link} |")
         out.append("")
     body = "\n".join(out)
@@ -800,6 +803,23 @@ def main():
             if key not in seen:
                 new.append(rec)
 
+    # 재등록: 예전에 본 물품이라도 '직전 확인에는 없었다가 이번에 다시 나타난' 물품은 신규로 본다
+    # (팔려서 사라졌다가 재고가 다시 등록된 경우). 직전 확인에서 실패/일부 수집이었거나 비어 있던 카테고리는 판단하지 않는다.
+    if not args.baseline:
+        prev_latest = load_json(LATEST, {})
+        prev_by_cat, prev_warn = {}, set(prev_latest.get("warn_categories", []))
+        for pm in prev_latest.get("matches", []):
+            if pm.get("category") not in prev_warn:   # 직전 확인에서 실패/일부 수집이었던 카테고리는 판단 제외
+                prev_by_cat.setdefault(pm.get("category"), set()).add(pm.get("link"))
+        new_keys0 = {r["key"] for r in new}
+        for r in found:
+            if (r["key"] in seen and r["key"] not in new_keys0 and r.get("link")
+                    and prev_by_cat.get(r["category"]) and r["link"] not in prev_by_cat[r["category"]]):
+                r["relisted"] = True
+                new.append(r)
+        if any(r.get("relisted") for r in new):
+            print(f"재등록(예전에 본 물품이 다시 올라옴) {sum(1 for r in new if r.get('relisted'))}건을 신규로 처리")
+
     # 새로 체크한 카테고리는 처음 한 번 '이미 본 것'으로만 기록(기존 물품이 한꺼번에 메일로 오지 않도록)
     first_cats = (watch_set & SCRAPED_OK) - baselined
     silent = [r for r in new if r["category"] in first_cats]
@@ -867,7 +887,7 @@ def main():
                                 **({"mailed_date": mailed_date} if mailed_date else {})},
                                ensure_ascii=False, indent=1), encoding="utf-8")
     LATEST.write_text(json.dumps(
-        {"checked_at": now, "status": status,
+        {"checked_at": now, "status": status, "warn_categories": sorted(c for c in WARN_CATS if c),
          "matches": [{k: v for k, v in r.items() if k != "key"} for r in found]},
         ensure_ascii=False, indent=2), encoding="utf-8")
     return 0
