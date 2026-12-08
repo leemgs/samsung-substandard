@@ -21,6 +21,10 @@ on:
         description: "읽기 전용 점검: 체크 여부와 무관하게 모든 하위 카테고리를 조회해 결과만 출력 (메일/상태 저장 없음)"
         type: boolean
         default: false
+      force_mail:
+        description: "오늘 이미 발송했어도 알림 메일을 다시 발송 (오늘 처음 올라온 물품을 신규로 표시)"
+        type: boolean
+        default: false
       baseline:
         description: "현재 일치 물품을 기준선으로만 저장 (메일 미발송)"
         type: boolean
@@ -76,6 +80,7 @@ jobs:
           [ "${{ inputs.baseline }}" = "true" ] && ARGS="$ARGS --baseline"
           [ "${{ inputs.inspect }}" = "true" ] && ARGS="$ARGS --inspect"
           [ "${{ inputs.discover }}" = "true" ] && ARGS="$ARGS --discover"
+          [ "${{ inputs.force_mail }}" = "true" ] && ARGS="$ARGS --force-mail"
           [ "${{ inputs.all_categories }}" = "true" ] && ARGS="$ARGS --all-categories"
           [ "${{ inputs.preview_mail }}" = "true" ] && ARGS="$ARGS --preview-mail"
           python scripts/check_items.py $ARGS

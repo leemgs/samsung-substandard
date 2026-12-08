@@ -715,6 +715,8 @@ def main():
                     help="읽기 전용: 로그인 후 사이트 메뉴에서 하위 카테고리 URL 을 찾아 docs/data/categories.json 갱신")
     ap.add_argument("--all-categories", action="store_true",
                     help="읽기 전용 점검: 체크 여부와 무관하게 모든 하위 카테고리를 조회(메일/상태 저장 없음, --dry-run 강제)")
+    ap.add_argument("--force-mail", action="store_true",
+                    help="오늘 이미 발송했어도 다시 발송(오늘 처음 올라온 물품을 신규로 표시). 실제 실행 모드에서만 의미 있음")
     ap.add_argument("--baseline", action="store_true",
                     help="현재 일치 물품을 '이미 본 것'으로만 기록하고 메일은 보내지 않음")
     ap.add_argument("--categories", default=os.environ.get("BASELINE_CATEGORIES", ""),
@@ -859,13 +861,16 @@ def main():
     elif found:
         # 화·목 알림: 신규 + 아직 판매 중인 기존 물품을 한 통에 정리. 하루 한 번(신규가 더 생기면 추가 발송).
         today_s = datetime.now(KST).strftime("%Y-%m-%d")
-        if seen_state.get("mailed_date") == today_s and not new:
+        if seen_state.get("mailed_date") == today_s and not new and not args.force_mail:
             print(f"오늘({today_s}) 이미 알림을 보냈고 새 물품이 없어 메일을 건너뜁니다.")
         else:
             new_now = {r["key"] for r in new}
+            if args.force_mail:   # 재발송: 오늘 처음 확인된(최초 확인일=오늘) 물품도 신규로 표시
+                first_by_link = {m.get("link"): m.get("first_seen") for m in load_json(LATEST, {}).get("matches", [])}
+                new_now |= {r["key"] for r in found if first_by_link.get(r["link"]) == today_s}
             for r in found:
                 r["is_new"] = r["key"] in new_now
-            send_mail(f"[등외급몰] 신규 {len(new)}건 · 판매 중 {len(found)}건" if new
+            send_mail(f"[등외급몰] 신규 {len(new_now)}건 · 판매 중 {len(found)}건" if new_now
                       else f"[등외급몰] 판매 중 {len(found)}건 (신규 없음)", build_html(found, now))
             seen.update(r["key"] for r in new)
             mailed_date = today_s
