@@ -1,6 +1,7 @@
 {
-  "checked_at": "2026-12-08 14:59 KST",
-  "status": "정상 (수집 39건, 일치 39건, 신규 2건)",
+  "checked_at": "2026-12-08 17:08 KST",
+  "status": "정상 (수집 39건, 일치 39건, 신규 0건)",
+  "warn_categories": [],
   "matches": [
     {
       "keyword": "모니터",
@@ -341,7 +342,7 @@
       "text": "Bespoke 큐커 오븐 32L MC32B7388CC 211,000원 구매하기 나에게 맞춘 키친테리어 Bespoke 디자인 오븐 하나로 다양한 요리 All-in-1 다재다능쿡 더 쉽고, 입맛에 딱 맞게 스마트쿡",
       "link": "https://www.familynet.kr/oven-microwave/MC32B7388CC/MC32B7388CC/",
       "image": "https://images.samsung.com/kdp/goods/2024/02/01/1a93f54e-0190-44c8-af81-1afdf85d60bc.png?$Q90_330_330_F_PNG$",
-      "is_new": true,
+      "is_new": false,
       "first_seen": "2026-12-08"
     },
     {
@@ -350,7 +351,7 @@
       "text": "Bespoke 큐커 오븐 32L MC32B7388CF 211,000원 구매하기 나에게 맞춘 키친테리어 Bespoke 디자인 오븐 하나로 다양한 요리 All-in-1 다재다능쿡 더 쉽고, 입맛에 딱 맞게 스마트쿡",
       "link": "https://www.familynet.kr/oven-microwave/MC32B7388CF/MC32B7388CF/",
       "image": "https://images.samsung.com/kdp/goods/2024/01/18/2096d718-23fb-46f2-973f-b055337d2791.png?$Q90_330_330_F_PNG$",
-      "is_new": true,
+      "is_new": false,
       "first_seen": "2026-12-08"
     }
   ]
