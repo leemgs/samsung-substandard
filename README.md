@@ -260,13 +260,14 @@ curl -i -X POST \
   -H "Authorization: Bearer $GITHUB_TOKEN" \
   -H "X-GitHub-Api-Version: 2022-11-28" \
   -H "Content-Type: application/json" \
+  -H "User-Agent: familynet-scheduler" \
   https://api.github.com/repos/leemgs/samsung-substandard/actions/workflows/familynet-alert.yml/dispatches \
   -d '{"ref":"main","inputs":{"dry_run":"true"}}'
 ```
 
 - 응답 **`204`**(No Content, 예: `HTTP/2 204`)이면 성공입니다. 곧 Actions 탭에 `workflow_dispatch` 실행이 나타납니다.
 - 스케줄러에 등록할 **실제 요청의 본문은 `{"ref":"main"}`** 입니다(`inputs` 없음 = 실제 실행, 새 물품이 있으면 **메일 발송**).
-- `Content-Type: application/json` 헤더가 없으면 `415` 오류가 납니다.
+- `Content-Type: application/json` 헤더가 없으면 `415` 오류가, **`User-Agent` 헤더가 없으면 `403`** 오류가 납니다(GitHub API 필수 헤더. curl은 자동으로 붙이지만 cron-job.org 등은 직접 추가해야 합니다).
 - ⚠️ 이 호출은 **실제로 워크플로를 실행**합니다. 반드시 본인 토큰으로, 의도한 본문으로만 보내세요.
 
 ### 3단계. cron-job.org에 작업 등록
@@ -278,7 +279,7 @@ curl -i -X POST \
 | URL | `https://api.github.com/repos/leemgs/samsung-substandard/actions/workflows/familynet-alert.yml/dispatches` |
 | 요청 방식 | **POST** |
 | 요청 본문 | `{"ref":"main"}` |
-| 헤더 | `Authorization: Bearer github_pat_...` · `Accept: application/vnd.github+json` · `X-GitHub-Api-Version: 2022-11-28` · `Content-Type: application/json` |
+| 헤더 | `Authorization: Bearer github_pat_...` · `Accept: application/vnd.github+json` · `X-GitHub-Api-Version: 2022-11-28` · `Content-Type: application/json` · **`User-Agent: cron-job-org`** (필수) |
 | 시간대 | **Asia/Seoul** (KST) |
 | 실패 알림 | 켜기 (실패하면 이메일로 알려줍니다) |
 | 활성화 | **켜기** (⚠️ API로 만들 때 `enabled` 기본값은 `false` 입니다) |
@@ -290,7 +291,7 @@ curl -i -X POST \
 | 화·목 확인 | 12, 13, 14, 15, 16, 17, 18 | 10 | **화, 목** |
 
 #### 방법 A. 웹 화면에서 직접 등록
-cron-job.org 콘솔 → **Create cronjob** 에서 위 표의 값을 입력합니다. 요청 방식·헤더·본문은 *Advanced* 항목에 있습니다. (화면 문구는 서비스 업데이트로 달라질 수 있습니다.) 저장 후 **Test run** 으로 한 번 실행해 결과가 **성공(OK)** 인지 확인하세요.
+cron-job.org 콘솔 → **Create cronjob** 에서 위 표의 값을 입력합니다. 요청 방식·헤더·본문은 *Advanced* 항목에 있습니다. (화면 문구는 서비스 업데이트로 달라질 수 있습니다.) 저장 후 **Test run** 으로 한 번 실행해 결과가 **성공(OK, HTTP 204)** 인지 확인하세요. 이 Test run 은 **실제 실행**이라 화·목이 아닌 날에도 워크플로가 돌고, 새 물품이 있으면 메일이 갑니다.
 
 #### 방법 B. API로 한 번에 등록 (복사해서 실행)
 cron-job.org 콘솔 → **Settings → API** 에서 API 키를 만든 뒤 실행합니다. (필드는 [공식 REST API 문서](https://docs.cron-job.org/rest-api.html) 기준입니다. 요일은 `0=일 … 2=화 … 4=목`, `requestMethod: 1`=POST, `-1`=매번.)
@@ -309,7 +310,8 @@ create_job() {   # $1=제목  $2=시(JSON 배열)  $3=분  $4=요일(JSON 배열
   "title":"$1","url":"$DISPATCH_URL","enabled":true,"saveResponses":true,"requestMethod":1,
   "extendedData":{
     "headers":{"Authorization":"Bearer $GITHUB_TOKEN","Accept":"application/vnd.github+json",
-               "X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"},
+               "X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json",
+               "User-Agent":"cron-job-org"},
     "body":"{\\"ref\\":\\"main\\"}"},
   "notification":{"onFailure":true},
   "schedule":{"timezone":"Asia/Seoul","expiresAt":0,"hours":$2,"mdays":[-1],"minutes":[$3],"months":[-1],"wdays":$4}
@@ -331,6 +333,8 @@ create_job "등외급몰 알리미 - 화·목 12:10~18:10"   "[12,13,14,15,16,17
 - 웹앱 **홈**의 "마지막 확인" 시각이 갱신됩니다. 오래되면 홈과 확인 결과 화면에 경고가 뜹니다.
 
 ### 알아두기
+- **요일 보호는 스케줄러 쪽에 있습니다.** 워크플로의 화·목 보호는 GitHub `schedule` 이벤트에만 적용되고, 외부 스케줄러가 보내는 수동 실행(`workflow_dispatch`)에는 적용되지 않습니다. 스케줄러의 요일을 반드시 **화·목만** 선택하세요. (같은 날 이미 알렸고 새 물품이 없으면 메일은 건너뜁니다.)
+- **메일을 다시 받고 싶을 때**: Actions → *Run workflow* 에서 `force_mail` 을 체크하면 "오늘 이미 보냈다"는 규칙을 무시하고 재발송합니다(오늘 처음 확인된 물품은 신규로 표시).
 - **중복 실행은 안전합니다.** 워크플로의 `concurrency` 설정으로 동시에 돌지 않고, 이미 알린 물품은 `state/seen.json` 으로 다시 알리지 않습니다. GitHub 자체 `schedule` 이 나중에 정상화되어도 문제없습니다. 원하면 워크플로의 `schedule` 항목을 지워 외부 스케줄러만 사용해도 됩니다.
 - **같은 계정으로 사이트를 보고 계시다면** 알리미가 로그인할 때 **본인 화면이 로그아웃**될 수 있습니다(등외급몰 로그인 페이지에 "다른곳에서 로그인 하여 로그아웃 되었습니다" 처리가 있습니다). 간격을 너무 촘촘히 잡지 마세요.
 - **내 PC/서버의 crontab** 으로도 같은 요청을 보낼 수 있습니다 (`TZ=Asia/Seoul` 기준):
@@ -345,6 +349,7 @@ create_job "등외급몰 알리미 - 화·목 12:10~18:10"   "[12,13,14,15,16,17
 | 증상 | 원인과 조치 |
 | --- | --- |
 | GitHub `401 Bad credentials` | 토큰이 틀리거나 만료됨 → 새 토큰으로 교체 |
+| GitHub `403` (본문 없이 거부, "Forbidden") | **`User-Agent` 헤더 누락** → 헤더 추가 (cron-job.org 에서 가장 흔한 원인) |
 | GitHub `403 Resource not accessible by personal access token` | 토큰에 **Actions: Read and write** 가 없음 → 권한 수정 |
 | GitHub `404 Not Found` | 저장소/워크플로 이름 오타, 또는 토큰이 이 저장소에 접근 권한 없음(권한이 없어도 404로 보임) |
 | GitHub `415 Unsupported Media Type` | `Content-Type: application/json` 헤더 누락 |
