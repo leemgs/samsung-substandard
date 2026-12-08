@@ -335,7 +335,6 @@ create_job "등외급몰 알리미 - 화·목 12:10~18:10"   "[12,13,14,15,16,17
 - **내 PC/서버의 crontab** 으로도 같은 요청을 보낼 수 있습니다 (`TZ=Asia/Seoul` 기준):
   ```cron
   TZ=Asia/Seoul
-  17 13 * * *       curl -s -o /dev/null -X POST -H "Accept: application/vnd.github+json" -H "Authorization: Bearer $GITHUB_TOKEN" -H "Content-Type: application/json" https://api.github.com/repos/leemgs/samsung-substandard/actions/workflows/familynet-alert.yml/dispatches -d '{"ref":"main"}'
   10 12-18 * * 2,4  curl -s -o /dev/null -X POST -H "Accept: application/vnd.github+json" -H "Authorization: Bearer $GITHUB_TOKEN" -H "Content-Type: application/json" https://api.github.com/repos/leemgs/samsung-substandard/actions/workflows/familynet-alert.yml/dispatches -d '{"ref":"main"}'
   ```
 - **토큰 관리**: 만료일을 달력에 적어 두고, 유출이 의심되면 GitHub에서 즉시 폐기(Revoke) 후 새로 발급해 스케줄러의 헤더를 바꾸세요. 이 토큰은 cron-job.org 에 저장되므로 **Actions 권한만, 이 저장소 하나만** 허용한 토큰을 쓰는 것이 중요합니다.
