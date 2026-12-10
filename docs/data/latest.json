@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-10 17:11 KST",
-  "status": "정상 (수집 31건, 일치 31건, 신규 0건)",
+  "checked_at": "2026-12-10 18:11 KST",
+  "status": "정상 (수집 28건, 일치 28건, 신규 0건)",
   "warn_categories": [],
   "matches": [
     {
@@ -217,33 +217,6 @@
       "link": "https://www.familynet.kr/laundry-combo/WD90H25BHW/WD90H25BHW/",
       "image": "https://images.samsung.com/kdp/goods/2026/06/30/cbf23c0f-6326-46aa-b8bf-700b29744e2b.png?$Q90_330_330_F_PNG$",
       "first_seen": "2026-12-08",
-      "is_new": false
-    },
-    {
-      "keyword": "세탁건조기",
-      "category": "세탁건조기",
-      "text": "설치상품 화이트 Bespoke AI 콤보 25/18kg (71.1mm LCD+다이얼) WD80H25BHW 1,553,900원 구매하기 세탁부터 건조까지 한 번에 ONE 솔루션 대용량 건조로 넉넉하게 건조까지 89분으로 빠르게 AI가 알아서 최적의 코스로 AI 맞춤+",
-      "link": "https://www.familynet.kr/laundry-combo/WD80H25BHW/WD80H25BHW/",
-      "image": "https://images.samsung.com/kdp/goods/2026/06/02/b4e1e13a-153d-42e9-b6bc-271012b2b41f.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-12-10",
-      "is_new": false
-    },
-    {
-      "keyword": "세탁건조기",
-      "category": "세탁건조기",
-      "text": "설치상품 그레이지 Bespoke AI 콤보 25/20kg (177.8mm LCD) WD90H25BHY 1,958,700원 구매하기 세탁부터 건조까지 한 번에 ONE 솔루션 세탁 25kg, 건조 20kg 국내 최대 용량 AI 콤보 한 대로 단 89분 만에 끝내는 세탁 라이프",
-      "link": "https://www.familynet.kr/laundry-combo/WD90H25BHY/WD90H25BHY/",
-      "image": "https://images.samsung.com/kdp/goods/2026/05/12/574d43b7-eee5-4740-a782-0d0512c01d47.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-12-03",
-      "is_new": false
-    },
-    {
-      "keyword": "세탁건조기",
-      "category": "세탁건조기",
-      "text": "설치상품 그레이지 Bespoke AI 콤보 25/20kg (177.8mm LCD) WD90H25AHY 2,048,900원 구매하기 세탁부터 건조까지 한 번에 ONE 솔루션 세탁 25kg, 건조 20kg 국내 최대 용량 AI 콤보 한 대로 단 69분 만에 끝내는 세탁 라이프",
-      "link": "https://www.familynet.kr/laundry-combo/WD90H25AHY/WD90H25AHY/",
-      "image": "https://images.samsung.com/kdp/goods/2026/04/23/bb092288-78c8-493a-821e-bef7aa87d91b.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-12-10",
       "is_new": false
     },
     {
