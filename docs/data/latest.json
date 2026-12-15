@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-15 17:10 KST",
-  "status": "정상 (수집 38건, 일치 38건, 신규 0건)",
+  "checked_at": "2026-12-15 18:10 KST",
+  "status": "정상 (수집 27건, 일치 27건, 신규 0건)",
   "warn_categories": [],
   "matches": [
     {
@@ -73,15 +73,6 @@
       "link": "https://www.familynet.kr/monitor/LS27FG700EKXKR/LS27FG700EKXKR/",
       "image": "https://images.samsung.com/kdp/goods/2026/01/13/a278e41f-b275-43d1-88cd-f5b51ea56d2b.png?$Q90_330_330_F_PNG$",
       "first_seen": "2026-11-17",
-      "is_new": false
-    },
-    {
-      "keyword": "모니터",
-      "category": "모니터",
-      "text": "고해상도 뷰피니티 S6(S61F) (68.4cm) LS27F610EAKXKR 144,000원 구매하기 디테일하고 선명한 영상 QHD 매 프레임마다 자연스러운 액션 100Hz 주사율 블루라이트를 줄여 편안한 시청감 눈 보호 모드",
-      "link": "https://www.familynet.kr/monitor/LS27F610EAKXKR/LS27F610EAKXKR/",
-      "image": "https://images.samsung.com/kdp/goods/2025/10/21/2428d603-e57c-45d1-9b79-26a8234c9083.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-12-15",
       "is_new": false
     },
     {
@@ -204,42 +195,6 @@
     {
       "keyword": "세탁건조기",
       "category": "세탁건조기",
-      "text": "설치상품 그레이지 Bespoke AI 콤보 25/18kg (177.8mm LCD) WD90F25AHY 2,003,800원 구매하기 세탁물 이동 없이 편리하게 하나로 세탁·건조하는 ONE 솔루션 국내 최대 용량으로 건조까지 빠르게 쾌속 코스 79분 한눈에 보여주고 자연스럽게 대화하는 AI 홈",
-      "link": "https://www.familynet.kr/laundry-combo/WD90F25AHY/WD90F25AHY/",
-      "image": "https://images.samsung.com/kdp/goods/2025/04/01/fbd81ded-0c4b-42f4-bd69-908008a1c30f.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-12-15",
-      "is_new": false
-    },
-    {
-      "keyword": "세탁건조기",
-      "category": "세탁건조기",
-      "text": "설치상품 실버스틸 Bespoke AI 콤보 25/18kg (177.8mm LCD) WD90F25AHT 2,003,800원 구매하기 세탁물 이동 없이 편리하게 하나로 세탁·건조하는 ONE 솔루션 국내 최대 용량으로 건조까지 빠르게 쾌속 코스 79분 한눈에 보여주고 자연스럽게 대화하는 AI 홈",
-      "link": "https://www.familynet.kr/laundry-combo/WD90F25AHT/WD90F25AHT/",
-      "image": "https://images.samsung.com/kdp/goods/2025/04/08/22c2b6a4-844e-4c4b-823f-db343effaf8f.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-12-15",
-      "is_new": false
-    },
-    {
-      "keyword": "세탁건조기",
-      "category": "세탁건조기",
-      "text": "설치상품 화이트 Bespoke AI 콤보 25/20kg (177.8mm LCD) WD90H25AHW 1,980,700원 구매하기 세탁부터 건조까지 한 번에 ONE 솔루션 세탁 25kg, 건조 20kg 국내 최대 용량 AI 콤보 한 대로 단 69분 만에 끝내는 세탁 라이프",
-      "link": "https://www.familynet.kr/laundry-combo/WD90H25AHW/WD90H25AHW/",
-      "image": "https://images.samsung.com/kdp/goods/2026/11/12/d668a6ee-f427-4ff8-9549-412cc2816e96.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-12-15",
-      "is_new": false
-    },
-    {
-      "keyword": "세탁건조기",
-      "category": "세탁건조기",
-      "text": "설치상품 블랙캐비어 Bespoke AI 콤보 25/20kg (177.8mm LCD) WD90H25BHB 1,958,700원 구매하기 세탁부터 건조까지 한 번에 ONE 솔루션 세탁 25kg, 건조 20kg 국내 최대 용량 AI 콤보 한 대로 단 89분 만에 끝내는 세탁 라이프",
-      "link": "https://www.familynet.kr/laundry-combo/WD90H25BHB/WD90H25BHB/",
-      "image": "https://images.samsung.com/kdp/goods/2026/09/29/7331babd-66f2-416f-b456-f5ad85e41395.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-12-15",
-      "is_new": false
-    },
-    {
-      "keyword": "세탁건조기",
-      "category": "세탁건조기",
       "text": "설치상품 화이트 Bespoke AI 콤보 25/20kg (177.8mm LCD) WD90H25BHW 1,913,600원 구매하기 세탁부터 건조까지 한 번에 ONE 솔루션 세탁 25kg, 건조 20kg 국내 최대 용량 AI 콤보 한 대로 단 89분 만에 끝내는 세탁 라이프",
       "link": "https://www.familynet.kr/laundry-combo/WD90H25BHW/WD90H25BHW/",
       "image": "https://images.samsung.com/kdp/goods/2026/06/30/cbf23c0f-6326-46aa-b8bf-700b29744e2b.png?$Q90_330_330_F_PNG$",
@@ -252,33 +207,6 @@
       "text": "설치상품 그레이지 Bespoke AI 콤보 25/20kg (177.8mm LCD) WD90H25BHY 1,958,700원 구매하기 세탁부터 건조까지 한 번에 ONE 솔루션 세탁 25kg, 건조 20kg 국내 최대 용량 AI 콤보 한 대로 단 89분 만에 끝내는 세탁 라이프",
       "link": "https://www.familynet.kr/laundry-combo/WD90H25BHY/WD90H25BHY/",
       "image": "https://images.samsung.com/kdp/goods/2026/05/12/574d43b7-eee5-4740-a782-0d0512c01d47.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-12-15",
-      "is_new": false
-    },
-    {
-      "keyword": "세탁건조기",
-      "category": "세탁건조기",
-      "text": "설치상품 다크스틸 Bespoke AI 콤보 25/20kg (177.8mm LCD) WD90H25AHS 2,048,900원 구매하기 세탁부터 건조까지 한 번에 ONE 솔루션 세탁 25kg, 건조 20kg 국내 최대 용량 AI 콤보 한 대로 단 69분 만에 끝내는 세탁 라이프",
-      "link": "https://www.familynet.kr/laundry-combo/WD90H25AHS/WD90H25AHS/",
-      "image": "https://images.samsung.com/kdp/goods/2026/04/23/f3cb5bab-695f-4d53-a6b0-1fd7a8247183.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-12-15",
-      "is_new": false
-    },
-    {
-      "keyword": "세탁건조기",
-      "category": "세탁건조기",
-      "text": "설치상품 실버스틸 Bespoke AI 콤보 25/20kg (177.8mm LCD) WD90H25AHT 2,048,900원 구매하기 세탁부터 건조까지 한 번에 ONE 솔루션 세탁 25kg, 건조 20kg 국내 최대 용량 AI 콤보 한 대로 단 69분 만에 끝내는 세탁 라이프",
-      "link": "https://www.familynet.kr/laundry-combo/WD90H25AHT/WD90H25AHT/",
-      "image": "https://images.samsung.com/kdp/goods/2026/04/23/90abf1ea-2c2c-4ad5-868c-8f2fd6610ab3.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-12-15",
-      "is_new": false
-    },
-    {
-      "keyword": "세탁건조기",
-      "category": "세탁건조기",
-      "text": "설치상품 그레이지 Bespoke AI 콤보 25/20kg (177.8mm LCD) WD90H25AHY 2,048,900원 구매하기 세탁부터 건조까지 한 번에 ONE 솔루션 세탁 25kg, 건조 20kg 국내 최대 용량 AI 콤보 한 대로 단 69분 만에 끝내는 세탁 라이프",
-      "link": "https://www.familynet.kr/laundry-combo/WD90H25AHY/WD90H25AHY/",
-      "image": "https://images.samsung.com/kdp/goods/2026/04/23/bb092288-78c8-493a-821e-bef7aa87d91b.png?$Q90_330_330_F_PNG$",
       "first_seen": "2026-12-15",
       "is_new": false
     },
@@ -316,33 +244,6 @@
       "link": "https://www.familynet.kr/air-conditioner/package-aw06c7155gwas-d2c/AW06C7155GWAS/",
       "image": "https://images.samsung.com/kdp/goods/2023/04/17/35541aba-4a04-401c-bc99-8b11846a7706.png?$Q90_330_330_F_PNG$",
       "first_seen": "2026-11-17",
-      "is_new": false
-    },
-    {
-      "keyword": "큐커/전자레인지",
-      "category": "큐커/전자레인지",
-      "text": "Bespoke 큐커 오븐 32L MC32B7388CC 211,000원 구매하기 나에게 맞춘 키친테리어 Bespoke 디자인 오븐 하나로 다양한 요리 All-in-1 다재다능쿡 더 쉽고, 입맛에 딱 맞게 스마트쿡",
-      "link": "https://www.familynet.kr/oven-microwave/MC32B7388CC/MC32B7388CC/",
-      "image": "https://images.samsung.com/kdp/goods/2024/02/01/1a93f54e-0190-44c8-af81-1afdf85d60bc.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-12-15",
-      "is_new": false
-    },
-    {
-      "keyword": "큐커/전자레인지",
-      "category": "큐커/전자레인지",
-      "text": "Bespoke 큐커 오븐 32L MC32B7388CF 211,000원 구매하기 나에게 맞춘 키친테리어 Bespoke 디자인 오븐 하나로 다양한 요리 All-in-1 다재다능쿡 더 쉽고, 입맛에 딱 맞게 스마트쿡",
-      "link": "https://www.familynet.kr/oven-microwave/MC32B7388CF/MC32B7388CF/",
-      "image": "https://images.samsung.com/kdp/goods/2024/01/18/2096d718-23fb-46f2-973f-b055337d2791.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-12-15",
-      "is_new": false
-    },
-    {
-      "keyword": "큐커/전자레인지",
-      "category": "큐커/전자레인지",
-      "text": "Bespoke 큐커 오븐 32L (스팀쿠커) MC32B7388LE 256,100원 구매하기 나에게 맞춘 키친테리어 Bespoke 디자인 오븐 하나로 다양한 요리 All-in-1 다재다능쿡 더 쉽고, 입맛에 딱 맞게 스마트쿡",
-      "link": "https://www.familynet.kr/oven-microwave/MC32B7388LE/MC32B7388LE/",
-      "image": "https://images.samsung.com/kdp/goods/2024/01/18/496c3538-4562-4f21-b3e6-431676a2733b.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-12-15",
       "is_new": false
     }
   ]
