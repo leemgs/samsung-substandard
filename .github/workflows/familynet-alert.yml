@@ -55,16 +55,65 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
       - name: Install dependencies
         run: |
+          set -uo pipefail
           pip install -r scripts/requirements.txt
-          playwright install --with-deps chromium
+
+          # 브라우저 의존성 설치.
+          # 러너 이미지에는 packages.microsoft.com 같은 서드파티 apt 저장소가 등록돼 있는데,
+          # 그 저장소가 일시적으로 403 Forbidden 을 돌려주면 `apt-get update` 가 exit 100 으로 끝나
+          # `playwright install --with-deps` 전체가 실패한다
+          # (2026-12-17 Familynet Alert #85 / run 50007396152: packages.microsoft.com 403).
+          # chromium 구동에 필요한 패키지는 우분투 기본 저장소에 모두 있으므로, 이 단계에서만
+          # 서드파티 저장소를 잠시 빼 두고 설치한 뒤 원래대로 되돌린다.
+          sudo mkdir -p /tmp/apt-third-party
+          moved=()
+          for f in /etc/apt/sources.list.d/*; do
+            [ -f "$f" ] || continue
+            case "$(basename "$f")" in
+              *ubuntu*|*canonical*) continue ;;
+            esac
+            if sudo mv "$f" /tmp/apt-third-party/; then moved+=("$f"); fi
+          done
+          echo "임시로 뺀 서드파티 apt 저장소: ${#moved[@]}개"
+
+          # 일시적인 네트워크/미러 오류는 apt 자체 재시도로 흡수한다.
+          echo 'Acquire::Retries "3";' | sudo tee /etc/apt/apt.conf.d/80-retries >/dev/null
+
+          ok=0
+          for i in 1 2 3; do
+            if playwright install --with-deps chromium; then ok=1; break; fi
+            echo "::warning::playwright 의존성 설치 실패($i/3) — 15초 뒤 재시도"
+            sleep 15
+          done
+
+          # 저장소 목록 원복
+          for f in ${moved[@]+"${moved[@]}"}; do
+            sudo mv "/tmp/apt-third-party/$(basename "$f")" /etc/apt/sources.list.d/ || true
+          done
+          if [ "$ok" != 1 ]; then
+            echo "::error::playwright 와 브라우저 의존성 설치가 3회 모두 실패했습니다"
+            exit 1
+          fi
+
+          # 설치 단계에서 브라우저를 실제로 띄워 의존성이 갖춰졌는지 확인한다.
+          # (여기서 실패하면 원인을 'Run check' 가 아니라 설치 단계에서 바로 볼 수 있다)
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              browser = p.chromium.launch(args=["--no-sandbox"])
+              page = browser.new_page()
+              page.goto("about:blank")
+              print("chromium 실행 확인 OK:", browser.version)
+              browser.close()
+          PY
 
       - name: Run check
         env:
@@ -107,11 +156,12 @@ jobs:
 
       - name: Upload debug artifacts
         if: failure() || inputs.inspect
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: debug
           path: debug/
           retention-days: 1
+          if-no-files-found: ignore
 
       - name: Commit state
         if: success()
