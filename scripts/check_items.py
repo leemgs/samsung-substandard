@@ -88,13 +88,24 @@ def close_alert(page):
 
 
 def save_debug(page, user, pw):
-    DEBUG_DIR.mkdir(exist_ok=True)
-    page.screenshot(path=str(DEBUG_DIR / "error.png"), full_page=True)
-    (DEBUG_DIR / "error.html").write_text(redact(page.content(), user, pw), encoding="utf-8")
-    print("실패 당시 URL:", redact(page.url, user, pw))
-    alert = visible_alert_text(page)
-    if alert:
-        print("실패 당시 팝업 문구:", redact(alert, user, pw))
+    """실패 순간의 화면/HTML 을 남긴다. 보조 기능이므로 여기서 나는 오류는 원인 예외를 가리지 않도록 삼킨다.
+
+    사이트가 응답하지 않는 상황(로딩 timeout)에서는 스크린샷도 함께 timeout 이 나는데,
+    이 함수가 예외를 밖으로 던지면 정작 원인(예: '모든 카테고리 조회에 실패했습니다')이 로그에서 가려진다.
+    (2026-12-17 Familynet Alert #85 재실행: Page.goto timeout → 스크린샷 timeout 만 보임)
+    """
+    from playwright.sync_api import Error as PlaywrightError
+
+    try:
+        DEBUG_DIR.mkdir(exist_ok=True)
+        page.screenshot(path=str(DEBUG_DIR / "error.png"), full_page=True, timeout=15000)
+        (DEBUG_DIR / "error.html").write_text(redact(page.content(), user, pw), encoding="utf-8")
+        print("실패 당시 URL:", redact(page.url, user, pw))
+        alert = visible_alert_text(page)
+        if alert:
+            print("실패 당시 팝업 문구:", redact(alert, user, pw))
+    except Exception as e:  # noqa: BLE001 — 디버그 저장 실패가 원인 예외를 대체하지 않도록
+        print(f"디버그 자료 저장 실패(무시): {str(e).splitlines()[0][:200]}")
 
 
 REG_BLOCK_RE = re.compile(r"등재\s*(기간|시간)")
@@ -312,11 +323,28 @@ WARN_CATS = set()    # 조회에 실패했거나 일부만 수집된 카테고�
 CAT_FAILURES = []
 
 
+def goto_with_retry(page, url, timeout, tries=2):
+    """목록 페이지 이동은 사이트가 잠깐 느릴 때 30초 timeout 으로 끝나는 일이 있어 한 번 더 시도한다."""
+    from playwright.sync_api import TimeoutError as PlaywrightTimeout
+
+    last = None
+    for i in range(tries):
+        try:
+            page.goto(url, timeout=timeout, wait_until="domcontentloaded")
+            return
+        except PlaywrightTimeout as e:
+            last = e
+            print(f"  ⚠️ 페이지 이동 지연({i + 1}/{tries}): {url}")
+            if i + 1 < tries:
+                page.wait_for_timeout(3000)
+    raise last
+
+
 def scrape_entry(page, cfg, entry, base, selector, empty_text, timeout):
     url, category = entry["url"], entry.get("category")
     items = []
     if url != page.url:
-        page.goto(urljoin(base, url), timeout=timeout, wait_until="domcontentloaded")
+        goto_with_retry(page, urljoin(base, url), timeout)
     for n in range(cfg.get("max_pages", 1)):
         state = wait_list_ready(page, selector, empty_text, timeout)
         more = cfg.get("load_more_selector")
