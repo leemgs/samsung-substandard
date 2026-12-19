@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>확인 결과 · 등외급몰 알리미</title>
+<meta name="description" content="등외급몰에서 확인한 물품을 카테고리·가격·할인율·신규 여부로 검색하고 정렬해 봅니다.">
+<script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="style.css">
 <script src="assets/site.js"></script>
 </head>
@@ -43,18 +45,24 @@
       </label>
       <div class="full checks">
         <label><input id="new-only" type="checkbox"> NEW만 보기</label>
+        <label id="watch-only-wrap" hidden><input id="watch-only" type="checkbox"> 알림 카테고리만</label>
         <button id="clear" type="button" class="ghost" hidden>필터 초기화</button>
       </div>
     </div>
 
+    <div id="result-stats" class="result-stats" aria-live="polite"></div>
+
     <div class="board-bar">
       <span id="total" aria-live="polite">총 0건</span>
-      <label class="size" style="margin:0">페이지당
-        <select id="page-size" aria-label="페이지당 표시 개수">
-          <option>10</option><option selected>20</option><option>30</option>
-          <option>50</option><option>70</option><option>100</option>
-        </select>개
-      </label>
+      <div class="bar-actions">
+        <button id="csv-btn" type="button" class="ghost" title="현재 검색·필터 조건의 결과를 CSV(엑셀)로 내려받습니다">⬇ CSV</button>
+        <label class="size" style="margin:0">페이지당
+          <select id="page-size" aria-label="페이지당 표시 개수">
+            <option>10</option><option selected>20</option><option>30</option>
+            <option>50</option><option>70</option><option>100</option>
+          </select>개
+        </label>
+      </div>
     </div>
     <div class="table-wrap">
       <table class="board">

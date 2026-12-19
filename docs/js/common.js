@@ -60,6 +60,17 @@ export function nextRuns(now = new Date(), count = 3) {
   return [...out].filter((t) => t > now.getTime()).sort((a, b) => a - b).slice(0, count).map((t) => new Date(t));
 }
 
+// ---------- 화면 테마(밝게/어둡게): 저장된 선택이 없으면 운영체제 설정을 따른다 ----------
+export function effectiveTheme() {
+  const t = document.documentElement.getAttribute("data-theme");
+  if (t === "dark" || t === "light") return t;
+  return (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+}
+export function applyTheme(t) {
+  if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+  else document.documentElement.removeAttribute("data-theme");
+}
+
 // ---------- 공통 레이아웃 (메뉴/푸터)
 export function initLayout(active) {
   const header = $("site-header");
@@ -70,7 +81,19 @@ export function initLayout(active) {
         <a class="brand" href="./">🛒 등외급몰 알리미</a>
         <nav class="nav" aria-label="주 메뉴">${PAGES.map((p) =>
           `<a href="${p.href}"${p.key === active ? ' aria-current="page"' : ""}><span aria-hidden="true">${p.icon}</span> ${p.label}</a>`).join("")}</nav>
+        <button class="theme-toggle" type="button" title="밝은 화면/어두운 화면 바꾸기" aria-label="밝은 화면/어두운 화면 바꾸기">🌓</button>
       </div>`;
+    const tb = header.querySelector(".theme-toggle");
+    if (tb) {
+      const sync = () => { tb.textContent = effectiveTheme() === "dark" ? "☀️" : "🌙"; };
+      tb.addEventListener("click", () => {
+        const next = effectiveTheme() === "dark" ? "light" : "dark";
+        applyTheme(next);
+        store.set("theme", next);
+        sync();
+      });
+      sync();
+    }
   }
   const footer = $("site-footer");
   if (footer) {
