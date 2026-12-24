@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-24 12:11 KST",
-  "status": "정상 (수집 11건, 일치 11건, 신규 7건)",
+  "checked_at": "2026-12-24 13:10 KST",
+  "status": "정상 (수집 11건, 일치 11건, 신규 0건)",
   "warn_categories": [],
   "matches": [
     {
@@ -9,9 +9,8 @@
       "text": "설치상품 그레이지 Bespoke AI 콤보 25/18kg (177.8mm LCD) WD90F25AHY 2,003,800원 구매하기 세탁물 이동 없이 편리하게 하나로 세탁·건조하는 ONE 솔루션 국내 최대 용량으로 건조까지 빠르게 쾌속 코스 79분 한눈에 보여주고 자연스럽게 대화하는 AI 홈",
       "link": "https://www.familynet.kr/laundry-combo/WD90F25AHY/WD90F25AHY/",
       "image": "https://images.samsung.com/kdp/goods/2025/04/01/fbd81ded-0c4b-42f4-bd69-908008a1c30f.png?$Q90_330_330_F_PNG$",
-      "relisted": true,
-      "is_new": true,
-      "first_seen": "2026-12-24"
+      "first_seen": "2026-12-24",
+      "is_new": false
     },
     {
       "keyword": "세탁건조기",
@@ -19,9 +18,8 @@
       "text": "설치상품 화이트 Bespoke AI 콤보 25/20kg (177.8mm LCD) WD90H25BHW 1,913,600원 구매하기 세탁부터 건조까지 한 번에 ONE 솔루션 세탁 25kg, 건조 20kg 국내 최대 용량 AI 콤보 한 대로 단 89분 만에 끝내는 세탁 라이프",
       "link": "https://www.familynet.kr/laundry-combo/WD90H25BHW/WD90H25BHW/",
       "image": "https://images.samsung.com/kdp/goods/2026/06/30/cbf23c0f-6326-46aa-b8bf-700b29744e2b.png?$Q90_330_330_F_PNG$",
-      "relisted": true,
-      "is_new": true,
-      "first_seen": "2026-12-24"
+      "first_seen": "2026-12-24",
+      "is_new": false
     },
     {
       "keyword": "세탁건조기",
@@ -29,9 +27,8 @@
       "text": "설치상품 그레이지 Bespoke AI 콤보 25/20kg (177.8mm LCD) WD90H25BHY 1,958,700원 구매하기 세탁부터 건조까지 한 번에 ONE 솔루션 세탁 25kg, 건조 20kg 국내 최대 용량 AI 콤보 한 대로 단 89분 만에 끝내는 세탁 라이프",
       "link": "https://www.familynet.kr/laundry-combo/WD90H25BHY/WD90H25BHY/",
       "image": "https://images.samsung.com/kdp/goods/2026/05/12/574d43b7-eee5-4740-a782-0d0512c01d47.png?$Q90_330_330_F_PNG$",
-      "relisted": true,
-      "is_new": true,
-      "first_seen": "2026-12-24"
+      "first_seen": "2026-12-24",
+      "is_new": false
     },
     {
       "keyword": "세탁건조기",
@@ -39,9 +36,8 @@
       "text": "설치상품 그레이지 Bespoke AI 콤보 25/18kg (71.1mm LCD+다이얼) WD80H25BHY 1,599,000원 구매하기 세탁부터 건조까지 한 번에 ONE 솔루션 대용량 건조로 넉넉하게 건조까지 89분으로 빠르게 AI가 알아서 최적의 코스로 AI 맞춤+",
       "link": "https://www.familynet.kr/laundry-combo/WD80H25BHY/WD80H25BHY/",
       "image": "https://images.samsung.com/kdp/goods/2026/05/06/1fae06cf-5d57-40b9-b5c5-03ad9c973044.png?$Q90_330_330_F_PNG$",
-      "relisted": true,
-      "is_new": true,
-      "first_seen": "2026-12-24"
+      "first_seen": "2026-12-24",
+      "is_new": false
     },
     {
       "keyword": "세탁건조기",
@@ -49,9 +45,8 @@
       "text": "설치상품 다크스틸 Bespoke AI 콤보 25/20kg (177.8mm LCD) WD90H25AHS 2,048,900원 구매하기 세탁부터 건조까지 한 번에 ONE 솔루션 세탁 25kg, 건조 20kg 국내 최대 용량 AI 콤보 한 대로 단 69분 만에 끝내는 세탁 라이프",
       "link": "https://www.familynet.kr/laundry-combo/WD90H25AHS/WD90H25AHS/",
       "image": "https://images.samsung.com/kdp/goods/2026/04/23/f3cb5bab-695f-4d53-a6b0-1fd7a8247183.png?$Q90_330_330_F_PNG$",
-      "relisted": true,
-      "is_new": true,
-      "first_seen": "2026-12-24"
+      "first_seen": "2026-12-24",
+      "is_new": false
     },
     {
       "keyword": "세탁건조기",
@@ -59,9 +54,8 @@
       "text": "설치상품 그레이지 Bespoke AI 콤보 25/20kg (177.8mm LCD) WD90H25AHY 2,048,900원 구매하기 세탁부터 건조까지 한 번에 ONE 솔루션 세탁 25kg, 건조 20kg 국내 최대 용량 AI 콤보 한 대로 단 69분 만에 끝내는 세탁 라이프",
       "link": "https://www.familynet.kr/laundry-combo/WD90H25AHY/WD90H25AHY/",
       "image": "https://images.samsung.com/kdp/goods/2026/04/23/bb092288-78c8-493a-821e-bef7aa87d91b.png?$Q90_330_330_F_PNG$",
-      "relisted": true,
-      "is_new": true,
-      "first_seen": "2026-12-24"
+      "first_seen": "2026-12-24",
+      "is_new": false
     },
     {
       "keyword": "에어컨",
@@ -69,8 +63,8 @@
       "text": "Bespoke 무풍에어컨 윈도우핏 19.2㎡ (매립형) AW06C7155TWAS 491,700원 구매하기 냉방면적(19.2 ㎡), 실내외기 일체형, 강력 회전 냉방 바디 색상(화이트), 패널(베이지)",
       "link": "https://www.familynet.kr/air-conditioner/package-aw06c7155twas-d2c/AW06C7155TWAS/",
       "image": "https://images.samsung.com/kdp/goods/2023/04/18/c051ecb8-0abb-4555-a48b-fbdb1e739dde.png?$Q90_330_330_F_PNG$",
-      "is_new": false,
-      "first_seen": "2026-12-22"
+      "first_seen": "2026-12-22",
+      "is_new": false
     },
     {
       "keyword": "에어컨",
@@ -78,8 +72,8 @@
       "text": "Bespoke 무풍에어컨 윈도우핏 19.2㎡ (매립형) AW06C7155EWAS 491,700원 구매하기 냉방면적(19.2 ㎡), 실내외기 일체형, 강력 회전 냉방 바디 색상(화이트), 패널(그린)",
       "link": "https://www.familynet.kr/air-conditioner/package-aw06c7155ewas-d2c/AW06C7155EWAS/",
       "image": "https://images.samsung.com/kdp/goods/2023/04/18/2a7e65a1-59e2-47a9-9295-f71253df4b7a.png?$Q90_330_330_F_PNG$",
-      "is_new": false,
-      "first_seen": "2026-12-22"
+      "first_seen": "2026-12-22",
+      "is_new": false
     },
     {
       "keyword": "에어컨",
@@ -87,8 +81,8 @@
       "text": "Bespoke 무풍에어컨 윈도우핏 19.2㎡ (매립형) AW06C7155WWAS 491,700원 구매하기 냉방면적(19.2 ㎡), 실내외기 일체형, 강력 회전 냉방 바디 색상(화이트), 패널(화이트)",
       "link": "https://www.familynet.kr/air-conditioner/package-aw06c7155wwas-d2c/AW06C7155WWAS/",
       "image": "https://images.samsung.com/kdp/goods/2023/04/18/ec81831c-8faa-4914-a8d7-57482e4a16a8.png?$Q90_330_330_F_PNG$",
-      "is_new": false,
-      "first_seen": "2026-12-22"
+      "first_seen": "2026-12-22",
+      "is_new": false
     },
     {
       "keyword": "에어컨",
@@ -96,8 +90,8 @@
       "text": "Bespoke 무풍에어컨 윈도우핏 19.2㎡ (매립형) AW06C7155GWAS 491,700원 구매하기 냉방면적(19.2 ㎡), 실내외기 일체형, 강력 회전 냉방 바디 색상(화이트), 패널(그레이)",
       "link": "https://www.familynet.kr/air-conditioner/package-aw06c7155gwas-d2c/AW06C7155GWAS/",
       "image": "https://images.samsung.com/kdp/goods/2023/04/17/35541aba-4a04-401c-bc99-8b11846a7706.png?$Q90_330_330_F_PNG$",
-      "is_new": false,
-      "first_seen": "2026-12-22"
+      "first_seen": "2026-12-22",
+      "is_new": false
     },
     {
       "keyword": "큐커/전자레인지",
@@ -105,8 +99,8 @@
       "text": "Bespoke 큐커 오븐 32L MC32B7388CE 211,000원 구매하기 나에게 맞춘 키친테리어 Bespoke 디자인 오븐 하나로 다양한 요리 All-in-1 다재다능쿡 더 쉽고, 입맛에 딱 맞게 스마트쿡",
       "link": "https://www.familynet.kr/oven-microwave/MC32B7388CE/MC32B7388CE/",
       "image": "https://images.samsung.com/kdp/goods/2024/01/18/7eb5391b-fed4-4fab-a0e3-6e8b3474edd2.png?$Q90_330_330_F_PNG$",
-      "is_new": true,
-      "first_seen": "2026-12-24"
+      "first_seen": "2026-12-24",
+      "is_new": false
     }
   ]
 }
