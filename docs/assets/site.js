@@ -1,17 +1,35 @@
 /* 간단한 접근 제한 (정적 사이트용)
  * - config/access.json 에는 접속 코드의 SHA-256 해시만 저장한다(평문 없음).
- * - 입력 코드를 브라우저에서 해시해 digest 와 비교, 일치하면 sessionStorage 에 허용 상태를 기록한다.
+ * - 입력 코드를 브라우저에서 해시해 digest 와 비교, 일치하면 일치한 digest 를 localStorage 의
+ *   공통 키(leemgs_pages_access_v1)에 기록한다. leemgs.github.io 의 다른 프로젝트 사이트와
+ *   같은 origin 이라 한 번 입력하면 브라우저를 닫았다 열거나 다른 프로젝트로 옮겨도
+ *   다시 입력하지 않아도 된다. digest 가 access.json 에서 빠지면 자동 무효화된다.
  * ⚠️ 해시가 클라이언트에 노출되므로 진짜 보안 경계가 아니다. 민감정보 보호 목적으로 사용하지 말 것.
  */
 (function () {
   "use strict";
   var KEY = "siteAccess", CONFIG_URL = "config/access.json";
+  var SHARED_KEY = "leemgs_pages_access_v1"; // leemgs.github.io 공통 허용 키(localStorage)
   var cfg = null, fails = 0, lockedUntil = 0;
   var root = document.documentElement;
 
   function ss(op, k, v) {
     try { return op === "get" ? sessionStorage.getItem(k) : op === "set" ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); }
     catch (e) { return null; }
+  }
+  function readShared() {
+    try { var v = localStorage.getItem(SHARED_KEY); if (v) return String(v).toLowerCase(); } catch (e) {}
+    try { var s = sessionStorage.getItem(SHARED_KEY); if (s) return String(s).toLowerCase(); } catch (e) {}
+    return "";
+  }
+  function writeShared(digest) {
+    var d = String(digest || "").toLowerCase();
+    try { localStorage.setItem(SHARED_KEY, d); } catch (e) {}
+    try { sessionStorage.setItem(SHARED_KEY, d); } catch (e) {}
+  }
+  function clearShared() {
+    try { localStorage.removeItem(SHARED_KEY); } catch (e) {}
+    try { sessionStorage.removeItem(SHARED_KEY); } catch (e) {}
   }
 
   // ---- SHA-256 (crypto.subtle 우선, 불가(http 등)하면 순수 JS)
@@ -71,13 +89,13 @@
     function add() {
       if (document.getElementById("auth-lock") || !(cfg && cfg.enabled !== false)) return;
       var b = document.createElement("button");
-      b.id = "auth-lock"; b.type = "button"; b.textContent = "🔒 잠그기"; b.title = "이 브라우저 탭의 접근 허용을 해제합니다";
+      b.id = "auth-lock"; b.type = "button"; b.textContent = "🔒 잠그기"; b.title = "이 브라우저의 접근 허용을 해제합니다(leemgs.github.io의 다른 프로젝트 포함)";
       b.onclick = lockSite; document.body.appendChild(b);
     }
     if (document.body) add(); else document.addEventListener("DOMContentLoaded", add);
   }
 
-  // 접근 허용 상태를 기록: 일치한 digest 를 저장하므로, 코드를 교체(회전)하면 기존 세션은 무효가 된다.
+  // 접근 허용 상태를 기록: 일치한 digest 를 공통 키에 저장하므로, 코드를 교체(회전)하면 기존 허용은 무효가 된다.
   function unlock(code) {
     code = String(code == null ? "" : code).trim();
     if (!code) return Promise.resolve(false);
@@ -85,6 +103,7 @@
     return sha256(code).then(function (d) {
       if (digests().indexOf(d) !== -1) {
         fails = 0;
+        writeShared(d);
         ss("set", KEY, JSON.stringify({ digest: d, at: Date.now() }));
         open();
         return true;
@@ -94,7 +113,7 @@
       return false;
     });
   }
-  function lockSite() { ss("del", KEY); location.reload(); }
+  function lockSite() { clearShared(); ss("del", KEY); location.reload(); }
 
   function showGate(msg) {
     function build() {
@@ -132,9 +151,8 @@
     return loadConfig().then(function (c) {
       cfg = c;
       if (c.enabled === false) { root.classList.remove("auth-locked"); return true; }   // 명시적으로 끈 경우에만 공개
-      var saved = null;
-      try { saved = JSON.parse(ss("get", KEY) || "null"); } catch (e) {}
-      if (saved && digests().indexOf(String(saved.digest || "").toLowerCase()) !== -1) { open(); return true; }
+      var saved = readShared();
+      if (saved && digests().indexOf(saved) !== -1) { open(); return true; }
       ss("del", KEY);
       showGate();
       return false;
