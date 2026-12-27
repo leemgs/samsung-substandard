@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/repo-logo.svg" alt="samsung-substandard logo" width="100%">
+</p>
+
 # 🛒 등외급몰 알리미 (samsung-substandard)
 
 삼성전자 등외급 사내판매 사이트에 **화·목 12:10~18:10(1시간 간격, KST)** GitHub Actions가 로그인하여,
