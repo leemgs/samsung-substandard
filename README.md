@@ -29,7 +29,7 @@ docs/ (GitHub Pages 웹앱: 카테고리 관리·결과 확인)
                                         └─ state/seen.json, docs/data/latest.json 자동 커밋
 ```
 
-> **정기 등록 시간**: 등외급 제품은 **매주 화·목 00:00 ~ 12:00**(파킹시간)에 등록됩니다. 이 시간 동안에는 사이트가 **로그인 자체를 차단**(사이트 안내: "현재 등외급 상품 등재 기간입니다")하므로, 등재가 끝난 뒤인 오후 1시(KST)에 확인합니다. 화·목 12:00 이전에 수동 실행하면 로그인 차단 메시지와 함께 실패합니다.
+> **정기 등록 시간**: 등외급 제품은 **매주 화·목 00:00 ~ 12:00**(파킹시간)에 등록됩니다. 이 시간 동안에는 사이트가 **로그인 자체를 차단**(사이트 안내: "현재 등외급 상품 등재 기간입니다")하므로, 등재가 끝난 뒤인 12:10(KST)부터 1시간 간격으로 18:10까지 확인합니다. 화·목 12:00 이전에 수동 실행하면 로그인 차단 메시지와 함께 실패합니다.
 
 > **웹앱 메뉴** (`docs/`, GitHub Pages): 홈(대시보드) `index.html` · 카테고리 `categories.html` · 확인 결과 `results.html` · 설정 `settings.html` · 운영 안내 `schedule.html` · 이용 가이드 `guide.html`. 공통 코드는 `docs/js/common.js`.
 >
@@ -81,10 +81,31 @@ Actions → *Familynet Alert* → **Run workflow** 의 입력값:
 | `discover` | 읽기 전용: 사이트 메뉴에서 하위 카테고리 URL 을 찾아 `docs/data/categories.json` 갱신 |
 | `baseline` | 현재 일치 물품을 "이미 본 것"으로만 기록 (메일 없음). `baseline_categories`(예: `모니터,에어컨`)로 일부 카테고리만 처리 가능 |
 | `inspect` | 읽기 전용 점검: `더보기`/페이지 구조, 총 개수, 카테고리 링크를 로그로 출력하고 스크린샷을 아티팩트로 저장 |
+| `all_categories` | 읽기 전용 점검: 체크 여부와 무관하게 모든 하위 카테고리를 조회해 결과만 출력 (메일/상태 저장 없음) |
+| `force_mail` | 오늘 이미 발송했어도 알림 메일을 다시 발송 (오늘 처음 올라온 물품을 신규로 표시) |
 
 - 알림 대상은 웹앱 **카테고리** 메뉴에서 체크한 하위 카테고리의 물품입니다(키워드 입력 방식은 제거됨. `keywords.json` 의 `keywords` 는 `watch_categories` 가 없을 때만 쓰는 호환용 값). 이미 알린 물품은 `state/seen.json` 으로 신규 판정에서 제외됩니다.
 - 상태 저장(커밋)은 웹앱 카테고리 저장 등과 동시에 겹쳐도 유실되지 않도록 **최대 5회 재시도**합니다.
 - 로컬: `pip install -r scripts/requirements.txt && playwright install chromium` 후 `python scripts/check_items.py --dry-run`.
+  같은 입력이 명령행 옵션으로도 있습니다: `--dry-run`, `--test-email`, `--inspect`, `--discover`, `--all-categories`, `--force-mail`, `--baseline [--categories 모니터,에어컨]`, `--preview-mail`.
+  옵션 없이 실행하면 **실제 실행**(메일 발송·상태 저장)이고, `--test-email`·`--preview-mail` 도 메일을 보내니 주의하세요.
+- 기타 환경 변수(선택): `MAIL_WEEKDAYS`(메일 요일, 기본 `1,3`), `CHROMIUM_PATH`(브라우저 실행 파일 경로), `BASELINE_CATEGORIES`(`--categories` 기본값), `NAVER_API_BASE` / `COUPANG_API_BASE`(판매가 API 주소). `scripts/post_issue.py` 는 `GITHUB_REPOSITORY` 와 `gh` CLI 토큰을 사용합니다.
+
+**저장소 구조**
+
+```
+.github/workflows/familynet-alert.yml   # 화·목 예약 실행 + 수동 실행 입력
+scripts/check_items.py                  # Playwright 로그인 → 수집 → 매칭 → Gmail 발송 → 상태 저장
+scripts/market_prices.py                # 네이버/쿠팡 공식 API 판매가 조회 → docs/data/market_prices.json
+scripts/post_issue.py                   # 발송 내용을 GitHub 이슈(라벨 alert)로 기록
+scripts/access_digest.py                # 웹앱 접속 코드 SHA-256 해시 출력
+scripts/requirements.txt                # playwright
+config/                                 # site.json(사이트 선택자) · email.json(발신/수신) · categories.json(기본 카테고리)
+docs/                                   # GitHub Pages 웹앱 (*.html, js/, assets/site.js, style.css, data/, config/access.json)
+state/seen.json                         # 이미 알린 물품·발송일·기준선 카테고리
+```
+
+- 저장소에는 자동 테스트가 없습니다. 변경 후에는 `python -m py_compile scripts/*.py`, `for f in docs/js/*.js docs/assets/site.js; do node --check "$f"; done` 로 문법을 확인하고, 실제 동작은 Actions 의 `dry_run` 으로 확인하세요.
 
 **데이터 파일**
 
@@ -97,7 +118,7 @@ Actions → *Familynet Alert* → **Run workflow** 의 입력값:
 
 > 참고: 사내 사이트가 GitHub 호스티드 러너(외부 IP)에서 접근 불가(사내망/VPN 전용)이면 self-hosted runner가 필요합니다.
 
-> **자동 실행 참고 (2026-11 실측)**: GitHub `schedule` 은 정각에 몰려 지연·누락될 수 있어 `:17`·`:10` 분으로 잡았습니다. 그래도 **11/18~19 이틀간 예정된 약 9회 중 3회만 시작**됐고, 시작 시각도 예정보다 크게 늦었습니다(예: 13:17 예정 → 21:59 KST). 등외급 상품은 등재 후 몇 시간 안에 팔리므로, 시각이 중요하면 아래 **외부 스케줄러** 설정을 사용하세요. 홈 화면의 "마지막 확인"이 오래되면 경고가 표시됩니다.
+> **자동 실행 참고 (2026-11 실측)**: GitHub `schedule` 은 정각에 몰려 지연·누락될 수 있어 정각을 피해 `:10` 분으로 잡았습니다. 그래도 **11/18~19 이틀간 예정된 약 9회 중 3회만 시작**됐고, 시작 시각도 예정보다 크게 늦었습니다(예: 13:17 예정 → 21:59 KST). 등외급 상품은 등재 후 몇 시간 안에 팔리므로, 시각이 중요하면 아래 **외부 스케줄러** 설정을 사용하세요. 홈 화면의 "마지막 확인"이 오래되면 경고가 표시됩니다.
 
 ## 메일 발송 규칙 (화·목)
 
@@ -138,7 +159,7 @@ Actions → *Familynet Alert* → **Run workflow** 의 입력값:
 
 - 구현: `docs/assets/site.js`의 `initAuth()` / `unlock()` (모든 페이지 `<head>`에서 로드)
 - 설정: `docs/config/access.json`에는 접속 코드의 **SHA-256 해시만** 저장합니다(평문 없음).
-- 동작: 입력한 코드를 브라우저에서 SHA-256으로 해시해 `codes[].digest`와 비교하고, 일치하면 `sessionStorage`에 허용 상태를 기록합니다. 탭/브라우저를 닫으면 다시 입력해야 하며, 화면 우측 하단 `🔒 잠그기`로 바로 잠글 수 있습니다.
+- 동작: 입력한 코드를 브라우저에서 SHA-256으로 해시해 `codes[].digest`와 비교하고, 일치하면 그 digest를 `localStorage`의 leemgs.github.io 공통 키 `leemgs_pages_access_v1`에 기록합니다(막힌 환경은 `sessionStorage`로 폴백). 같은 origin의 다른 프로젝트 사이트와 허용 상태를 공유하므로 브라우저를 다시 열어도 유지되며, 화면 우측 하단 `🔒 잠그기`로 이 브라우저의 허용을 해제할 수 있습니다(다른 프로젝트 사이트 포함).
 - 설정을 읽지 못하면 **잠긴 채로** 둡니다. `"enabled": false`로 두면 공개됩니다.
 
 코드 교체/추가:
@@ -147,12 +168,12 @@ Actions → *Familynet Alert* → **Run workflow** 의 입력값:
 printf '%s' '새코드' | sha256sum        # 또는: python scripts/access_digest.py
 ```
 
-나온 64자리 값을 `docs/config/access.json`의 `codes`에 넣고 push 하세요. 코드를 바꾸면 기존 세션은 자동 무효가 됩니다(Pages 반영에 최대 약 10분).
+나온 64자리 값을 `docs/config/access.json`의 `codes`에 넣고 push 하세요. 이전 코드의 digest를 `codes`에서 빼면 그 코드로 허용된 브라우저는 자동 무효가 됩니다(Pages 반영에 최대 약 10분).
 
 한계(꼭 읽어주세요):
 - 해시가 공개되므로 누구나 오프라인으로 대입 공격을 할 수 있습니다. 단어+숫자 4자리 같은 **짧고 흔한 코드는 쉽게 풀립니다** — 기본 코드는 임시값이니 길고 무작위한 코드로 교체하세요.
 - `data/*.json`, `config/*.json` 등은 URL로 직접 받을 수 있어 화면 잠금과 무관하게 공개 상태입니다. 저장소가 public이면 소스도 공개입니다.
-- `sessionStorage`는 개발자도구로 조작할 수 있습니다(화면 표시만 막을 뿐).
+- 브라우저 저장소(`localStorage`/`sessionStorage`)는 개발자도구로 조작할 수 있습니다(화면 표시만 막을 뿐).
 
 ## 판매가 표시 — 직원가와 비교 (네이버 쇼핑 / 쿠팡)
 
