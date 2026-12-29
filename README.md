@@ -105,7 +105,7 @@ docs/                                   # GitHub Pages 웹앱 (*.html, js/, asse
 state/seen.json                         # 이미 알린 물품·발송일·기준선 카테고리
 ```
 
-- 저장소에는 자동 테스트가 없습니다. 변경 후에는 `python -m py_compile scripts/*.py`, `for f in docs/js/*.js docs/assets/site.js; do node --check "$f"; done` 로 문법을 확인하고, 실제 동작은 Actions 의 `dry_run` 으로 확인하세요.
+- 결과 목록의 공유 URL 페이지 번호 회귀 테스트는 `node --test tests/results-page.test.cjs` 로 오프라인에서 실행할 수 있습니다. 변경 후에는 `python -m py_compile scripts/*.py`, `for f in docs/js/*.js docs/assets/site.js; do node --check "$f"; done` 로 문법을 확인하고, 실제 동작은 Actions 의 `dry_run` 으로 확인하세요.
 
 **데이터 파일**
 

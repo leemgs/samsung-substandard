@@ -17,7 +17,8 @@ const numParam = (v) => (v !== null && v !== "" && Number.isFinite(Number(v)) &&
   state.newOnly = p.get("new") === "1";
   state.watchOnly = p.get("watch") === "1";
   state.sort = SORTS.includes(p.get("sort")) ? p.get("sort") : "default";
-  state.page = Math.max(1, Number(p.get("page")) || 1);
+  const page = Number(p.get("page"));
+  state.page = Number.isSafeInteger(page) && page >= 1 ? page : 1;
   state.pmin = numParam(p.get("pmin"));
   state.pmax = numParam(p.get("pmax"));
 })();
