@@ -98,9 +98,10 @@ def save_debug(page, user, pw):
 
     try:
         DEBUG_DIR.mkdir(exist_ok=True)
+        # URL 은 브라우저에 묻지 않고 바로 알 수 있으므로 먼저 남긴다(탭이 멈춰도 원인 추적 가능).
+        print("실패 당시 URL:", redact(page.url, user, pw))
         page.screenshot(path=str(DEBUG_DIR / "error.png"), full_page=True, timeout=15000)
         (DEBUG_DIR / "error.html").write_text(redact(page.content(), user, pw), encoding="utf-8")
-        print("실패 당시 URL:", redact(page.url, user, pw))
         alert = visible_alert_text(page)
         if alert:
             print("실패 당시 팝업 문구:", redact(alert, user, pw))
@@ -323,28 +324,55 @@ WARN_CATS = set()    # 조회에 실패했거나 일부만 수집된 카테고�
 CAT_FAILURES = []
 
 
-def goto_with_retry(page, url, timeout, tries=2):
-    """목록 페이지 이동은 사이트가 잠깐 느릴 때 30초 timeout 으로 끝나는 일이 있어 한 번 더 시도한다."""
+def goto_with_retry(page, url, timeout, tries=3):
+    """목록 페이지로 이동한다. 이동한 뒤의 page 를 돌려준다(새 탭으로 바뀌었을 수 있음).
+
+    사이트가 응답하지 않으면 30초 timeout 이 두 번 연달아 나는 일이 있었다
+    (2026-12-29 Familynet Alert run 52438841719·52479078891: 로그인은 됐는데 목록 3곳 모두
+    Page.goto timeout, 이어서 스크린샷도 timeout → 같은 탭이 멈춘 상태).
+    같은 탭으로 바로 다시 시도하면 똑같이 막히므로, 재시도할 때는 멈춘 탭을 닫고 같은
+    로그인 세션(쿠키 공유)의 새 탭을 열어, 잠시 기다린 뒤 더 긴 제한 시간으로 이동한다.
+    """
+    from playwright.sync_api import Error as PlaywrightError
     from playwright.sync_api import TimeoutError as PlaywrightTimeout
 
     last = None
     for i in range(tries):
         try:
-            page.goto(url, timeout=timeout, wait_until="domcontentloaded")
-            return
+            page.goto(url, timeout=timeout if i == 0 else timeout * 2, wait_until="domcontentloaded")
+            return page
         except PlaywrightTimeout as e:
             last = e
             print(f"  ⚠️ 페이지 이동 지연({i + 1}/{tries}): {url}")
             if i + 1 < tries:
-                page.wait_for_timeout(3000)
+                page = fresh_tab(page)
+                page.wait_for_timeout(10000 * (i + 1))
+        except PlaywrightError as e:
+            # 탭이 멈췄다가 죽은 경우(Target crashed/closed) 도 새 탭으로 다시 시도한다.
+            last = e
+            print(f"  ⚠️ 페이지 이동 오류({i + 1}/{tries}): {str(e).splitlines()[0][:120]}")
+            if i + 1 < tries:
+                page = fresh_tab(page)
+                page.wait_for_timeout(5000)
     raise last
+
+
+def fresh_tab(page):
+    """같은 브라우저 컨텍스트(로그인 쿠키 유지)에 새 탭을 열고, 응답 없는 기존 탭은 닫는다."""
+    new = page.context.new_page()
+    try:
+        page.close(run_before_unload=False)
+    except Exception:  # noqa: BLE001 — 이미 죽은 탭이면 닫기 실패는 무시
+        pass
+    print("  ↻ 응답 없는 탭을 닫고 새 탭으로 다시 시도합니다")
+    return new
 
 
 def scrape_entry(page, cfg, entry, base, selector, empty_text, timeout):
     url, category = entry["url"], entry.get("category")
     items = []
     if url != page.url:
-        goto_with_retry(page, urljoin(base, url), timeout)
+        page = goto_with_retry(page, urljoin(base, url), timeout)
     for n in range(cfg.get("max_pages", 1)):
         state = wait_list_ready(page, selector, empty_text, timeout)
         more = cfg.get("load_more_selector")
@@ -376,7 +404,7 @@ def scrape_entry(page, cfg, entry, base, selector, empty_text, timeout):
         page.locator(nxt).first.click()
     if category:
         SCRAPED_OK.add(category)
-    return items
+    return items, page
 
 
 def scrape_items(page, cfg):
@@ -391,8 +419,13 @@ def scrape_items(page, cfg):
     for entry in entries:
         entry = {"url": entry} if isinstance(entry, str) else entry
         try:
-            items.extend(scrape_entry(page, cfg, entry, base, selector, empty_text, timeout))
+            found, page = scrape_entry(page, cfg, entry, base, selector, empty_text, timeout)
+            items.extend(found)
         except (RuntimeError, PlaywrightError) as e:
+            # 재시도 중 새 탭으로 바뀌었으면 다음 카테고리는 지금 열린 탭에서 이어간다.
+            open_pages = page.context.pages
+            if open_pages and page not in open_pages:
+                page = open_pages[-1]
             # 카테고리 하나가 실패해도 나머지는 계속한다(전부 실패하면 아래에서 오류로 처리).
             failed += 1
             name = entry.get("category") or entry["url"]
@@ -409,7 +442,7 @@ def scrape_items(page, cfg):
         if k not in seen:
             seen.add(k)
             uniq.append(it)
-    return uniq
+    return uniq, page
 
 
 # ---------------------------------------------------------------- 카테고리 메뉴 탐색/병합
@@ -540,14 +573,16 @@ def run_scrape(cfg, user, pw, discover_only=False):
             login(page, cfg, user, pw)
             if discover_only:
                 return discover_categories(page, cfg)
-            items = scrape_items(page, cfg)
+            items, page = scrape_items(page, cfg)
             try:   # 메뉴 탐색은 보조 기능: 실패해도 알림 실행은 계속
                 DISCOVERED.extend(discover_categories(page, cfg))
             except Exception as e:  # noqa: BLE001
                 print(f"카테고리 메뉴 탐색 실패(무시): {str(e).splitlines()[0][:120]}")
             return items
         except Exception:
-            save_debug(page, user, pw)
+            # 재시도 중 탭이 바뀌었을 수 있으므로 지금 열려 있는 마지막 탭을 기록한다.
+            open_pages = page.context.pages
+            save_debug(open_pages[-1] if open_pages else page, user, pw)
             raise
         finally:
             browser.close()
