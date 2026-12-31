@@ -1,34 +1,18 @@
 {
-  "checked_at": "2026-12-29 19:49 KST",
-  "status": "정상 (수집 6건, 일치 6건, 신규 0건)",
-  "warn_categories": [],
+  "checked_at": "2026-12-31 12:11 KST",
+  "status": "주의 (수집 4건, 일치 4건, 신규 0건) ⚠️ [세탁건조기] 조회 실패: Page.goto: Timeout 60000ms exceeded.",
+  "warn_categories": [
+    "세탁건조기"
+  ],
   "matches": [
-    {
-      "keyword": "세탁건조기",
-      "category": "세탁건조기",
-      "text": "설치상품 그레이지 Bespoke AI 콤보 25/18kg (177.8mm LCD) WD90F25CHY 1,913,600원 구매하기 세탁물 이동 없이 편리하게 하나로 세탁·건조하는 ONE 솔루션 국내 최대 용량으로 건조까지 빠르게 쾌속 코스 89분 한눈에 보여주고 자연스럽게 대화하는 AI 홈",
-      "link": "https://www.familynet.kr/laundry-combo/WD90F25CHY/WD90F25CHY/",
-      "image": "https://images.samsung.com/kdp/goods/2025/04/29/ccdece0c-3523-4231-a52f-ad27d4bfc11e.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-12-29",
-      "is_new": false
-    },
-    {
-      "keyword": "세탁건조기",
-      "category": "세탁건조기",
-      "text": "설치상품 다크스틸 Bespoke AI 콤보 25/20kg (177.8mm LCD) WD90H25AHS 2,048,900원 구매하기 세탁부터 건조까지 한 번에 ONE 솔루션 세탁 25kg, 건조 20kg 국내 최대 용량 AI 콤보 한 대로 단 69분 만에 끝내는 세탁 라이프",
-      "link": "https://www.familynet.kr/laundry-combo/WD90H25AHS/WD90H25AHS/",
-      "image": "https://images.samsung.com/kdp/goods/2026/04/23/f3cb5bab-695f-4d53-a6b0-1fd7a8247183.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-12-29",
-      "is_new": false
-    },
     {
       "keyword": "에어컨",
       "category": "에어컨",
       "text": "Bespoke 무풍에어컨 윈도우핏 19.2㎡ (매립형) AW06C7155TWAS 491,700원 구매하기 냉방면적(19.2 ㎡), 실내외기 일체형, 강력 회전 냉방 바디 색상(화이트), 패널(베이지)",
       "link": "https://www.familynet.kr/air-conditioner/package-aw06c7155twas-d2c/AW06C7155TWAS/",
       "image": "https://images.samsung.com/kdp/goods/2023/04/18/c051ecb8-0abb-4555-a48b-fbdb1e739dde.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-12-22",
-      "is_new": false
+      "is_new": false,
+      "first_seen": "2026-12-22"
     },
     {
       "keyword": "에어컨",
@@ -36,8 +20,8 @@
       "text": "Bespoke 무풍에어컨 윈도우핏 19.2㎡ (매립형) AW06C7155EWAS 491,700원 구매하기 냉방면적(19.2 ㎡), 실내외기 일체형, 강력 회전 냉방 바디 색상(화이트), 패널(그린)",
       "link": "https://www.familynet.kr/air-conditioner/package-aw06c7155ewas-d2c/AW06C7155EWAS/",
       "image": "https://images.samsung.com/kdp/goods/2023/04/18/2a7e65a1-59e2-47a9-9295-f71253df4b7a.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-12-22",
-      "is_new": false
+      "is_new": false,
+      "first_seen": "2026-12-22"
     },
     {
       "keyword": "에어컨",
@@ -45,8 +29,8 @@
       "text": "Bespoke 무풍에어컨 윈도우핏 19.2㎡ (매립형) AW06C7155WWAS 491,700원 구매하기 냉방면적(19.2 ㎡), 실내외기 일체형, 강력 회전 냉방 바디 색상(화이트), 패널(화이트)",
       "link": "https://www.familynet.kr/air-conditioner/package-aw06c7155wwas-d2c/AW06C7155WWAS/",
       "image": "https://images.samsung.com/kdp/goods/2023/04/18/ec81831c-8faa-4914-a8d7-57482e4a16a8.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-12-22",
-      "is_new": false
+      "is_new": false,
+      "first_seen": "2026-12-22"
     },
     {
       "keyword": "에어컨",
@@ -54,8 +38,8 @@
       "text": "Bespoke 무풍에어컨 윈도우핏 19.2㎡ (매립형) AW06C7155GWAS 491,700원 구매하기 냉방면적(19.2 ㎡), 실내외기 일체형, 강력 회전 냉방 바디 색상(화이트), 패널(그레이)",
       "link": "https://www.familynet.kr/air-conditioner/package-aw06c7155gwas-d2c/AW06C7155GWAS/",
       "image": "https://images.samsung.com/kdp/goods/2023/04/17/35541aba-4a04-401c-bc99-8b11846a7706.png?$Q90_330_330_F_PNG$",
-      "first_seen": "2026-12-22",
-      "is_new": false
+      "is_new": false,
+      "first_seen": "2026-12-22"
     }
   ]
 }
