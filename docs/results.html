@@ -52,6 +52,7 @@
 
     <div id="result-stats" class="result-stats" aria-live="polite"></div>
 
+    <figure class="editorial-chart" id="result-breakdown" hidden><figcaption>현재 필터 결과 중 신규 물품 비중</figcaption><div class="editorial-share" aria-hidden="true"><i></i></div><p class="sub" id="result-breakdown-label"></p><p class="editorial-source">근거 · 바로 위 현재 필터 결과의 집계. 저장된 최신 확인 결과이며 실시간 재고 보증이 아닙니다.</p></figure>
     <div class="board-bar">
       <span id="total" aria-live="polite">총 0건</span>
       <div class="bar-actions">
@@ -81,5 +82,6 @@
 </main>
 <footer id="site-footer"></footer>
 <script type="module" src="js/results.js"></script>
+<script defer src="assets/result-viz.js"></script>
 </body>
 </html>
