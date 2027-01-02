@@ -42,12 +42,14 @@ function stat(label, value, detail, { href, hot, small } = {}) {
     stat("알림 카테고리", `${watched.length}개`, watched.slice(0, 3).join(", ") || "체크한 카테고리 없음", { href: "categories.html" }),
   ].join("");
 
-  // ---- 카테고리 칩
+  // ---- 현재 결과의 카테고리별 비교 (같은 행에서 집계; 추가 조회 없음)
   const counts = new Map();
   rows.forEach((m) => counts.set(m.category || "(미분류)", (counts.get(m.category || "(미분류)") || 0) + 1));
-  $("categories").innerHTML = counts.size
-    ? [...counts].map(([c, n]) => `<a class="chip" href="results.html?category=${encodeURIComponent(c)}">${esc(c)} <b>${n}</b></a>`).join("")
-    : '<span class="hint">일치하는 물품이 없습니다.</span>';
+  const categories = [...counts].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), "ko"));
+  const maxCategoryCount = categories.length ? categories[0][1] : 0;
+  $("categories").innerHTML = categories.length
+    ? categories.map(([c, n]) => `<a class="category-count-row" href="results.html?category=${encodeURIComponent(c)}"><span>${esc(c)}</span><svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path class="category-count-track" d="M0 0h100v12H0z"/><path class="category-count-fill" d="M0 0h${(n / maxCategoryCount) * 100}v12H0z"/></svg><b>${n}건</b></a>`).join("")
+    : (checked && Array.isArray(latest?.matches) ? '<span class="hint">최근 확인 기록에서 일치하는 물품이 없습니다.</span>' : '<span class="hint">아직 집계할 확인 기록이 없습니다.</span>');
 
   // ---- 새 물품 미리보기
   $("new-items").innerHTML = newRows.length

@@ -228,3 +228,14 @@ mark{background:#ffe58a;color:inherit;border-radius:2px;padding:0 1px}
 .editorial-source{font-size:12px;line-height:1.5;color:var(--mut);border-top:1px dashed var(--line);padding-top:9px;margin:10px 0 0}
 .editorial-categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}.editorial-categories a{justify-content:space-between;border-radius:10px;min-height:42px}.editorial-categories b{font-variant-numeric:tabular-nums;background:var(--soft);padding:2px 8px;border-radius:5px}
 @media(max-width:500px){.editorial-time{grid-template-columns:1fr}.editorial-bar{grid-template-columns:minmax(85px,1fr) minmax(45px,1fr) 42px}.editorial-chart{padding:12px}}
+
+/* The category graph uses the same latest.matches counts shown in the summary. */
+.category-count-list{display:grid;gap:7px}
+.category-count-row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(3.2rem,auto);align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--fg);background:var(--card);min-width:0}
+.category-count-row span{overflow-wrap:anywhere;word-break:normal}
+.category-count-row svg{display:block;width:100%;height:12px;border-radius:6px;overflow:hidden}
+.category-count-track{fill:#4b5563}
+.category-count-fill{fill:#a8df83}
+.category-count-row b{text-align:right;font-variant-numeric:tabular-nums}
+.category-count-row:hover{border-color:var(--accent)}
+@media(max-width:430px){.category-count-row{font-size:13px;gap:7px;padding:9px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(2.8rem,auto)}}
