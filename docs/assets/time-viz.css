@@ -1,0 +1,33 @@
+/* Week/day time visuals and limit bars for guide.html and schedule.html (site theme variables only). */
+.tv-week .tv-row{display:grid;grid-template-columns:2rem minmax(0,1fr);align-items:center;gap:6px;margin:3px 0}
+.tv-week .tv-row b{font-size:13px;color:var(--mut);text-align:center}
+.tv-week .tv-row.tv-on b{color:var(--fg)}
+.tv-cells{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px}
+.tv-cells span{display:block;height:16px;border-radius:3px;background:var(--card);border:1px solid var(--line)}
+.tv-cells span.tv-block{background:var(--warn-bg);border-color:var(--warn)}
+.tv-cells span.tv-check{background:var(--accent);border-color:var(--accent)}
+.tv-hours{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
+.tv-legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;margin:10px 0 0;color:var(--fg)}
+.tv-legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--line);background:var(--card)}
+.tv-legend .tv-k-block::before{background:var(--warn-bg);border-color:var(--warn)}
+.tv-legend .tv-k-check::before{background:var(--accent);border-color:var(--accent)}
+.tv-day{position:relative;height:42px;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
+.tv-day-block{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--warn-bg);color:var(--warn);font-size:12px;font-weight:700;border-right:2px solid var(--warn);padding:0 4px;line-height:1.3}
+.tv-day-ticks i{position:absolute;top:6px;bottom:6px;width:4px;margin-left:-2px;border-radius:2px;background:var(--accent)}
+.tv-day-axis{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:3px}
+.tv-kpis{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px}
+.tv-kpis li{border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:8px;padding:8px 10px;background:var(--card);margin:0}
+.tv-kpis b{display:block;font-size:20px;line-height:1.2}
+.tv-kpis span{font-size:12px;color:var(--mut);line-height:1.45;display:block}
+.tv-flow{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.tv-flow li{position:relative;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px;background:var(--card);margin:0;min-width:0}
+.tv-flow li span{display:inline-block;font-size:11px;font-weight:800;color:var(--accent)}
+.tv-flow li strong{display:block;font-size:14px;line-height:1.4}
+.tv-flow li small{display:block;font-size:12px;color:var(--mut);line-height:1.45;margin-top:3px}
+.tv-flow li:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--accent);font-weight:800}
+.tv-lbar{display:grid;grid-template-columns:4.8rem minmax(0,1fr) 3.4rem;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+.tv-lbar span{display:block;height:16px;border-radius:4px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.tv-lbar i{display:block;height:100%;background:var(--accent)}
+.tv-lbar-long i{background:var(--warn)}
+.tv-lbar strong{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.tv-flow li::after{display:none}.tv-cells span{height:13px}.tv-cells{gap:1px}}
